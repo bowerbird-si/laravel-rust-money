@@ -16,7 +16,7 @@ text = "Delegates ICU currency patterns and compact human-readable output to lar
 
 [[feature]]
 title = "171 built-in currencies"
-text = "Ships the built-in currency table including non-decimal subunits such as MGA, MRU, and JOD, plus per-application custom registries."
+text = "Ships the PHP 6.1.0 171-currency table including non-decimal subunits (MGA, MRO, MRU at subunit 5) and JOD (subunit 100 at precision 3), plus per-application custom registries."
 
 [[feature]]
 title = "Validation, casts, and Oxblade"

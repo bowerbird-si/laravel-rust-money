@@ -75,15 +75,19 @@ impl Currency {
         let valid_affix = |text: &str| {
             text.len() <= 32
                 && !text.chars().any(|character| {
-                    character.is_ascii_digit() || character.is_control() || matches!(character, '+' | '-')
+                    character.is_ascii_digit()
+                        || character.is_control()
+                        || matches!(character, '+' | '-')
+                        || crate::money::is_unicode_dash_or_minus(character)
                 })
         };
         if !valid_affix(symbol)
-            || symbol == decimal_mark
-            || (!thousands_separator.is_empty() && symbol == thousands_separator)
+            || (!symbol.is_empty()
+                && (decimal_mark.contains(symbol)
+                    || (!thousands_separator.is_empty() && thousands_separator.contains(symbol))))
         {
             return Err(invalid(
-                "expected a symbol of at most 32 bytes distinct from separators and without controls, digits or signs",
+                "expected a symbol of at most 32 bytes not contained in separators and without controls, digits, signs or dashes",
             ));
         }
         if decimal_mark.is_empty()

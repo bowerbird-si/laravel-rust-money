@@ -21,7 +21,7 @@ Configure default currency, unit conversion, locale, custom currencies, model ca
 | Code | Precision | Subunit | Example (`50` minor units) |
 | --- | --- | --- | --- |
 | `JPY` | `0` | `1` | `¥50` |
-| `MGA`, `MRO`, `MRU` | `2` | `5` | `Ar10.00` / `UM10.00` |
+| `MGA`, `MRO`, `MRU` | `2` | `5` | `Ar10.00` / `10.00 UM` |
 | `JOD` | `3` | `100` | `د.ا0.500` |
 | `KWD`, `BHD`, `OMR` | `3` | `1000` | `د.ك0.050` |
 
@@ -40,7 +40,7 @@ fn custom_config() -> Result<MoneyConfig, MoneyError> {
 }
 ```
 
-Custom definitions require a three-letter ASCII code, `subunit >= 1`, and `precision <= 18`. Symbols and separators cannot contain controls, ASCII digits, or ASCII signs. The decimal mark must be nonempty. The decimal mark and a nonempty grouping separator must be distinct, and neither can contain the other. The symbol must differ from both separators when they are nonempty. Use `CurrencyRegistry::get` and `MoneyManager::money` for custom codes.
+Custom definitions require a three-letter ASCII code, `subunit >= 1`, and `precision <= 18`. Symbols and separators cannot contain controls, ASCII digits, ASCII signs, or Unicode dash/minus characters. The decimal mark must be nonempty. The decimal mark and a nonempty grouping separator must be distinct, and neither can contain the other. A nonempty symbol cannot be contained in either separator. Use `CurrencyRegistry::get` and `MoneyManager::money` for custom codes.
 
 ## Model casts (`MoneyCast` and `CurrencyCast`)
 
@@ -48,6 +48,7 @@ Declare `MoneyCast` and `CurrencyCast` on model fields for JSON serialization, t
 
 - `MoneyCast::to_stored` writes exact JSON matching PHP's `MoneyCast::set()`: `{"amount":1200,"currency":"USD"}`.
 - `MoneyCast::from_stored` / `from_stored_with` requires a JSON object with exactly `amount` (integer, decimal number, or string) and `currency` (string), capped at 4096 bytes.
+- Numeric JSON `amount` values preserve exact fractional minor units even when finer than the currency's display precision (for example `{"amount":1.25,"currency":"JPY"}` from `Money::from_money` reloads with exact minor amount `1.25`). String JSON `amount` values go through `Money::parse` and round at the currency's precision.
 - `CurrencyCast::to_stored` writes the uppercase code (`"USD"`), and `CurrencyCast::from_stored` accepts case-insensitive codes (`"usd"` -> `USD`).
 
 Enable `database-sqlite`, `database-postgres`, or `database-mysql` to implement `laravel::db::Decode` and `Into<laravel::db::Value>` for both cast types so they bind and decode directly on text columns.

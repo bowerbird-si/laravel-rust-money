@@ -61,7 +61,7 @@ tests = [
 
 [[ability]]
 id = "config.currencies"
-upstream = "config('money.currencies') built-in 171 ISO 4217 currency definitions"
+upstream = "config('money.currencies') built-in 171-currency ISO 4217-based snapshot from akaunting/laravel-money 6.1.0"
 status = "covered"
 core = true
 tests = [
@@ -90,7 +90,7 @@ tests = [
 
 [[ability]]
 id = "currency.static_factories"
-upstream = "Named factories for selected built-in ISO currency codes, such as Currency::USD(). Use Currency::new for other built-in codes and CurrencyRegistry::get for custom codes."
+upstream = "PHP Currency::__callStatic() dynamic factories (e.g. Currency::USD()); Rust provides named factories for common built-in codes plus Currency::new() and CurrencyRegistry::get() for all built-in and custom codes"
 status = "covered"
 core = true
 tests = [
@@ -208,7 +208,7 @@ tests = [
 
 [[ability]]
 id = "money.static_factories"
-upstream = "Named factories for selected built-in ISO currency codes, such as Money::USD($amount, $convert). Use Money::of for other built-in codes and MoneyManager::money for custom codes."
+upstream = "PHP Money::__callStatic() dynamic factories (e.g. Money::USD($amount, $convert)); Rust provides named factories for common built-in codes plus Money::of() and MoneyManager::money() for all built-in and custom codes"
 status = "covered"
 core = true
 tests = [

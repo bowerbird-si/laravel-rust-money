@@ -67,20 +67,17 @@ impl Money {
     /// Parses text as PHP `Money::parseAmountFromString()`, for example `"$1,234.56"`.
     ///
     /// Accepts one leading ASCII sign and one currency symbol at either end.
-    /// Input is limited to 128 bytes. Controls, alternative minus signs and accounting
-    /// parentheses are rejected. Like PHP, this parser skips other printable text.
-    /// Use `Decimal::from_str` when the entire input must be a plain number.
+    /// Input is limited to 128 bytes. Controls, Unicode dash and minus characters
+    /// (Unicode `Pd`, soft hyphen, minus, superscript/subscript/heavy minus), and
+    /// ASCII accounting parentheses are rejected. Like PHP, this parser skips other
+    /// printable text. Use `Decimal::from_str` when the entire input must be a plain number.
     pub fn parse(input: &str, currency: Currency, convert: bool) -> Result<Self, MoneyError> {
         if input.len() > MAX_INPUT_LEN {
             return Err(input_too_long());
         }
         let invalid = || MoneyError::InvalidAmount { input: input.into() };
         if input.chars().any(|character| {
-            character.is_control()
-                || matches!(
-                    character,
-                    '(' | ')' | '\u{2212}' | '\u{fe63}' | '\u{ff0d}' | '\u{2012}' | '\u{2013}' | '\u{2014}'
-                )
+            character.is_control() || matches!(character, '(' | ')') || is_unicode_dash_or_minus(character)
         }) {
             return Err(invalid());
         }
@@ -501,4 +498,32 @@ impl fmt::Display for Money {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter.write_str(&self.format())
     }
+}
+
+/// Returns true for non-ASCII Unicode dash punctuation (`Pd`), soft hyphen, and minus symbols
+/// that could look like a negative sign if silently stripped.
+pub(crate) const fn is_unicode_dash_or_minus(character: char) -> bool {
+    matches!(
+        character,
+        '\u{00ad}' | '\u{058a}' | '\u{05be}' | '\u{1400}' | '\u{1806}' | '\u{2010}'
+            ..='\u{2015}'
+                | '\u{207b}'
+                | '\u{208b}'
+                | '\u{2212}'
+                | '\u{2796}'
+                | '\u{2e17}'
+                | '\u{2e1a}'
+                | '\u{2e3a}'
+                | '\u{2e3b}'
+                | '\u{2e40}'
+                | '\u{301c}'
+                | '\u{3030}'
+                | '\u{30a0}'
+                | '\u{fe31}'
+                | '\u{fe32}'
+                | '\u{fe58}'
+                | '\u{fe63}'
+                | '\u{ff0d}'
+                | '\u{10ead}'
+    )
 }

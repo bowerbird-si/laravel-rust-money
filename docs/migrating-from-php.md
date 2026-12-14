@@ -71,14 +71,14 @@ The coverage matrix records ten deliberate differences. [Parity matrix](../parit
 7. **Eloquent cast discovery.** Declare `MoneyCast` and `CurrencyCast` as Rust model field types.
 8. **Validation registration.** Add `CurrencyRule` or `CurrencyCode` to the field's rules. Pass translated messages through `.with_message(...)` or `.message(...)`.
 
-For custom currencies, use `CurrencyRegistry::get` or `MoneyManager::money`. Use `Money::from_fn` for closures returning numeric or `Decimal` amounts. Pass a closure's string or money result to `Money::parse` or `Money::from_money`.
+For PHP's dynamic `__callStatic` factories (`Currency::USD()`, `Money::USD(...)`), Rust provides named factories for common built-in currencies (`Currency::usd()`, `Money::usd(...)`), `Currency::new` / `Money::of` for all 171 built-in codes, and `CurrencyRegistry::get` / `MoneyManager::money` for custom currencies. Use `Money::from_fn` for closures returning numeric or `Decimal` amounts. Pass a closure's string or money result to `Money::parse` or `Money::from_money`.
 
 ### Input and display behavior
 
 - **Exact decimal math.** Arithmetic uses checked `Decimal` values and returns `MoneyError::Overflow` when a result cannot be represented.
 - **Locale options.** `format_locale_with` and `format_for_humans_with` accept typed option structs (`LocaleFormatOptions`, `HumanFormatOptions`) backed by `laravel-rust-format`.
 - **`format_for_humans` compact suffixes:** Built on `laravel-rust-format`'s powers-of-1000 abbreviations (`K`, `M`, `B`, `T`, `Q`). Replace expectations for localized ICU compact units and signed rounded zero. A negative amount rounded to zero displays without a minus sign.
-- **Amount signs.** The text parser and string-valued casts accept one leading ASCII sign, including after a prefix currency symbol. Unicode minus and dash variants, accounting parentheses, and embedded or repeated signs and symbols are rejected.
+- **Amount signs.** The text parser and string-valued casts accept one leading ASCII sign, including after a prefix currency symbol. Unicode dash and minus characters (`Pd`, soft hyphen, minus, superscript/subscript/heavy minus), ASCII accounting parentheses, and embedded or repeated signs and symbols are rejected.
 - **Strict cast JSON:** `MoneyCast` rejects payloads over 4096 bytes, unknown keys, and duplicate fields.
 - **Escaped Blade output:** `@money`, `@currency`, `<x-money>`, and `<x-currency>` always HTML-escape rendered output.
 

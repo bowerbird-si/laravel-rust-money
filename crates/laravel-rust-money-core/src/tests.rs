@@ -379,7 +379,16 @@ fn cast_requires_bounded_typed_objects() -> Result<(), MoneyError> {
         MoneyCastCodec::encode(&money)?,
         r#"{"amount":9007199254740993.25,"currency":"USD"}"#
     );
-    for minus in ["\u{2212}100", "\u{fe63}100", "\u{ff0d}100"] {
+    for minus in [
+        "\u{2011}100",
+        "\u{207b}100",
+        "\u{208b}100",
+        "\u{2212}100",
+        "\u{fe58}100",
+        "\u{fe63}100",
+        "\u{ff0d}100",
+        "($100)",
+    ] {
         assert!(matches!(
             Money::parse(minus, Currency::usd(), false),
             Err(MoneyError::InvalidAmount { .. })
@@ -390,6 +399,16 @@ fn cast_requires_bounded_typed_objects() -> Result<(), MoneyError> {
             Err(MoneyError::InvalidAmount { .. })
         ));
     }
+    assert!(matches!(
+        Currency::from_definition("TST", "Dot", 999, None, 2, 100, ".", true, "..", ","),
+        Err(MoneyError::InvalidCurrencyDefinition { .. })
+    ));
+    assert!(matches!(
+        Currency::from_definition("TST", "Dash", 999, None, 2, 100, "\u{2011}", true, ".", ","),
+        Err(MoneyError::InvalidCurrencyDefinition { .. })
+    ));
+    let bs = Currency::from_definition("TST", "Bolivar", 999, None, 2, 100, "Bs.", true, ".", ",")?;
+    assert_eq!(Money::parse("Bs.12.50", bs, true)?.amount(), Decimal::from(1250));
     Ok(())
 }
 

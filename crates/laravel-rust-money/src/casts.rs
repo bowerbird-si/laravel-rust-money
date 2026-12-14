@@ -76,6 +76,9 @@ impl Serialize for MoneyCast {
 impl<'de> Deserialize<'de> for MoneyCast {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         // RawValue retains the original JSON for strict decoding, including duplicate keys.
+        // Note: serde deserialization materializes Box<RawValue> before the 4,096-byte check;
+        // callers who already hold a `&str` can use `MoneyCast::from_stored` to reject oversized
+        // payloads before parsing.
         let json = Box::<RawValue>::deserialize(deserializer)?;
         Self::from_stored(json.get()).map_err(serde::de::Error::custom)
     }
