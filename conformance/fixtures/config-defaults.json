@@ -3,7 +3,7 @@
     "generated_by": {
         "generator": "conformance/php/generate.php",
         "php": "8.5.12",
-        "icu": "76.1",
+        "icu": "72.1",
         "packages": {
             "akaunting/laravel-money": "6.1.0",
             "brick/math": "1.0.0",
