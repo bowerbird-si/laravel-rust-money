@@ -293,6 +293,18 @@ impl Decimal {
         }
     }
 
+    /// Reads an exact JSON number, including exponent notation, as from PHP `json_decode()`.
+    ///
+    /// ```
+    /// use laravel_rust_money_core::Decimal;
+    /// let number = "1.25e2".parse::<serde_json::Number>()?;
+    /// assert_eq!(Decimal::from_json_number(&number)?.to_string(), "125");
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn from_json_number(number: &Number) -> Result<Self, MoneyError> {
+        Self::parse_json_number(number.as_str())
+    }
+
     // JSON numeric tokens allow an exponent. Formatted user input has its own strict grammar.
     pub(crate) fn parse_json_number(input: &str) -> Result<Self, MoneyError> {
         if input.len() > MAX_INPUT_LEN {

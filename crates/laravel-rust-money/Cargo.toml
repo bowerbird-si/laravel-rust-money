@@ -14,7 +14,29 @@ repository.workspace = true
 homepage.workspace = true
 authors.workspace = true
 
+[features]
+default = []
+## Installs the money and currency Blade helpers, directives and components.
+oxblade = ["dep:oxblade", "dep:oxblade-laravel"]
+## Enables text-column casts with MySQL.
+database-mysql = ["laravel-rust/database-mysql"]
+## Enables text-column casts with PostgreSQL.
+database-postgres = ["laravel-rust/database-postgres"]
+## Enables text-column casts with SQLite.
+database-sqlite = ["laravel-rust/database-sqlite"]
+
 [dependencies]
+laravel-rust = { version = "0.3", default-features = false }
+laravel-rust-money-core = { version = "0.1.0", path = "../laravel-rust-money-core" }
+laravel-rust-format-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+oxblade = { version = "0.6", optional = true }
+oxblade-laravel = { version = "0.6", optional = true }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 
 [lints]
 workspace = true

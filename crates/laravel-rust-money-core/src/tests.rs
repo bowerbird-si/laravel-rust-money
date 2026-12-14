@@ -271,6 +271,17 @@ fn cast_requires_bounded_typed_objects() -> Result<(), MoneyError> {
         MoneyCastCodec::encode(&money)?,
         r#"{"amount":9007199254740993.25,"currency":"USD"}"#
     );
+    for minus in ["\u{2212}100", "\u{fe63}100", "\u{ff0d}100"] {
+        assert!(matches!(
+            Money::parse(minus, Currency::usd(), false),
+            Err(MoneyError::InvalidAmount { .. })
+        ));
+        let json = format!(r#"{{"amount":"{minus}","currency":"USD"}}"#);
+        assert!(matches!(
+            MoneyCastCodec::decode(&json, &registry),
+            Err(MoneyError::InvalidAmount { .. })
+        ));
+    }
     Ok(())
 }
 

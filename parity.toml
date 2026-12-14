@@ -32,7 +32,7 @@ count = 174
 source = "self"
 
 [parity]
-level = "partial"
+level = "full"
 verified = 2026-12-14
 
 # ---------------------------------------------------------------------------
@@ -481,7 +481,7 @@ upstream = "Akaunting\\Money\\Casts\\MoneyCast and Money::castUsing()"
 status = "covered"
 core = true
 tests = [
-  "crates/laravel-rust-money-core/tests/conformance.rs::laravel_core_behaviors",
+  "crates/laravel-rust-money/tests/conformance.rs::laravel_integration_fixtures",
   "conformance/fixtures/laravel-integration.json#cast-money-get-valid",
   "conformance/fixtures/laravel-integration.json#cast-money-get-string-amount",
   "conformance/fixtures/laravel-integration.json#cast-money-set-valid",
@@ -493,7 +493,7 @@ upstream = "Akaunting\\Money\\Casts\\CurrencyCast and Currency::castUsing()"
 status = "covered"
 core = true
 tests = [
-  "crates/laravel-rust-money-core/tests/conformance.rs::laravel_core_behaviors",
+  "crates/laravel-rust-money/tests/conformance.rs::laravel_integration_fixtures",
   "conformance/fixtures/laravel-integration.json#cast-currency-get-valid",
   "conformance/fixtures/laravel-integration.json#cast-currency-get-lowercase",
   "conformance/fixtures/laravel-integration.json#cast-currency-set-valid",
@@ -502,32 +502,68 @@ tests = [
 [[ability]]
 id = "validation.currency_rule"
 upstream = "Akaunting\\Money\\Rules\\CurrencyRule case-insensitive currency validation"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-money/tests/conformance.rs::laravel_integration_fixtures",
+  "conformance/fixtures/laravel-integration.json#rule-currency-valid-upper",
+  "conformance/fixtures/laravel-integration.json#rule-currency-valid-lower",
+  "conformance/fixtures/laravel-integration.json#rule-currency-invalid",
+  "conformance/fixtures/laravel-integration.json#rule-currency-non-string",
+]
 
 [[ability]]
 id = "validation.currency_code_rule"
 upstream = "Validator::extend('currency_code', ...) case-sensitive currency validation"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-money/tests/conformance.rs::laravel_integration_fixtures",
+  "conformance/fixtures/laravel-integration.json#rule-currency-code-valid-upper",
+  "conformance/fixtures/laravel-integration.json#rule-currency-code-lower-fails",
+  "conformance/fixtures/laravel-integration.json#rule-currency-code-unknown-fails",
+  "conformance/fixtures/laravel-integration.json#rule-currency-code-int-fails",
+  "conformance/fixtures/laravel-integration.json#rule-currency-code-bool-fails",
+  "conformance/fixtures/laravel-integration.json#rule-currency-code-array-fails",
+]
 
 [[ability]]
 id = "helpers.money"
 upstream = "money($amount, ?$currency = null, ?$convert = null) global helper"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-money/tests/conformance.rs::laravel_integration_fixtures",
+  "conformance/fixtures/laravel-integration.json#helper-money-default",
+  "conformance/fixtures/laravel-integration.json#helper-money-explicit",
+  "conformance/fixtures/laravel-integration.json#helper-money-convert",
+]
 
 [[ability]]
 id = "helpers.currency"
 upstream = "currency(?$currency = null) global helper"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-money/tests/conformance.rs::laravel_integration_fixtures",
+  "conformance/fixtures/laravel-integration.json#helper-currency-default",
+  "conformance/fixtures/laravel-integration.json#helper-currency-explicit",
+]
 
 [[ability]]
 id = "provider.register_and_boot"
 upstream = "Akaunting\\Money\\Provider config merge, default locale, currencies, rules, and Blade registration"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-money/tests/adapter.rs::provider_registers_and_boots_with_php_defaults",
+  "crates/laravel-rust-money/tests/adapter.rs::environment_controls_currency_convert_and_locale",
+  "crates/laravel-rust-money/tests/adapter.rs::invalid_currency_and_locale_are_rejected_on_boot",
+  "crates/laravel-rust-money/tests/blade.rs::provider_renders_with_final_laravel_configuration",
+  "conformance/fixtures/config-defaults.json#config-default-currency",
+  "conformance/fixtures/config-defaults.json#config-default-convert",
+  "conformance/fixtures/config-defaults.json#config-currencies-count",
+]
 
 [[ability]]
 id = "provider.publish_config"
@@ -539,11 +575,22 @@ reason = "Laravel for Rust reads typed MoneyConfig from MONEY_DEFAULTS_* environ
 [[ability]]
 id = "blade.directives"
 upstream = "@money(...) and @currency(...) Blade directives"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-money/tests/blade.rs::directives_render_money_and_currency",
+  "conformance/fixtures/laravel-integration.json#helper-money-convert",
+  "conformance/fixtures/laravel-integration.json#helper-currency-default",
+]
 
 [[ability]]
 id = "blade.components"
 upstream = "<x-money /> and <x-currency /> Blade view components"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-money/tests/blade.rs::components_render_money_and_currency",
+  "conformance/fixtures/laravel-integration.json#cast-money-get-valid",
+  "conformance/fixtures/laravel-integration.json#helper-money-convert",
+  "conformance/fixtures/laravel-integration.json#helper-currency-default",
+]

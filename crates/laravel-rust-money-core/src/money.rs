@@ -74,7 +74,9 @@ impl Money {
             return Err(input_too_long());
         }
         let invalid = || MoneyError::InvalidAmount { input: input.into() };
-        if input.chars().any(char::is_control) {
+        if input.chars().any(|character| {
+            character.is_control() || matches!(character, '\u{2212}' | '\u{fe63}' | '\u{ff0d}')
+        }) {
             return Err(invalid());
         }
         let without_symbol = if currency.symbol().is_empty() {
