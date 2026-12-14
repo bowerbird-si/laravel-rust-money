@@ -1,0 +1,302 @@
+{
+    "schema": 1,
+    "generated_by": {
+        "generator": "conformance/php/generate.php",
+        "php": "8.5.12",
+        "icu": "76.1",
+        "packages": {
+            "akaunting/laravel-money": "6.1.0",
+            "brick/math": "1.0.0",
+            "carbonphp/carbon-doctrine-types": "3.2.1",
+            "doctrine/inflector": "2.1.1",
+            "doctrine/lexer": "3.0.3",
+            "egulias/email-validator": "4.0.5",
+            "graham-campbell/result-type": "v1.2.0",
+            "illuminate/bus": "v13.46.0",
+            "illuminate/collections": "v13.46.0",
+            "illuminate/conditionable": "v13.46.0",
+            "illuminate/config": "v13.46.0",
+            "illuminate/container": "v13.46.0",
+            "illuminate/contracts": "v13.46.0",
+            "illuminate/events": "v13.46.0",
+            "illuminate/filesystem": "v13.46.0",
+            "illuminate/macroable": "v13.46.0",
+            "illuminate/pipeline": "v13.46.0",
+            "illuminate/reflection": "v13.46.0",
+            "illuminate/support": "v13.46.0",
+            "illuminate/translation": "v13.46.0",
+            "illuminate/validation": "v13.46.0",
+            "illuminate/view": "v13.46.0",
+            "nesbot/carbon": "3.15.2",
+            "phpoption/phpoption": "1.10.0",
+            "psr/clock": "1.0.0",
+            "psr/container": "2.0.2",
+            "psr/simple-cache": "3.0.0",
+            "symfony/clock": "v8.2.0",
+            "symfony/deprecation-contracts": "v3.8.1",
+            "symfony/finder": "v8.2.1",
+            "symfony/http-foundation": "v8.2.1",
+            "symfony/mime": "v8.2.1",
+            "symfony/polyfill-ctype": "v1.37.0",
+            "symfony/polyfill-deepclone": "v1.44.1",
+            "symfony/polyfill-intl-idn": "v1.43.0",
+            "symfony/polyfill-intl-normalizer": "v1.43.0",
+            "symfony/polyfill-mbstring": "v1.44.1",
+            "symfony/polyfill-php80": "v1.43.0",
+            "symfony/polyfill-php84": "v1.43.0",
+            "symfony/polyfill-php85": "v1.44.0",
+            "symfony/polyfill-php86": "v1.44.1",
+            "symfony/polyfill-time": "v1.42.0",
+            "symfony/translation": "v8.2.1",
+            "symfony/translation-contracts": "v3.8.1",
+            "vlucas/phpdotenv": "v5.8.1",
+            "voku/portable-ascii": "2.1.1"
+        }
+    },
+    "group": "config-defaults",
+    "cases": [
+        {
+            "id": "config-default-currency",
+            "in": {
+                "id": "config-default-currency",
+                "fn": "config.default_currency"
+            },
+            "out": {
+                "ok": true,
+                "value": "USD"
+            }
+        },
+        {
+            "id": "config-default-convert",
+            "in": {
+                "id": "config-default-convert",
+                "fn": "config.default_convert"
+            },
+            "out": {
+                "ok": true,
+                "value": false
+            }
+        },
+        {
+            "id": "config-currencies-count",
+            "in": {
+                "id": "config-currencies-count",
+                "fn": "config.currencies_count"
+            },
+            "out": {
+                "ok": true,
+                "value": 171
+            }
+        },
+        {
+            "id": "config-currency-usd",
+            "in": {
+                "id": "config-currency-usd",
+                "fn": "config.currency",
+                "code": "USD"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "name": "US Dollar",
+                    "code": 840,
+                    "precision": 2,
+                    "subunit": 100,
+                    "symbol": "$",
+                    "symbol_first": true,
+                    "decimal_mark": ".",
+                    "thousands_separator": ","
+                }
+            }
+        },
+        {
+            "id": "config-currency-eur",
+            "in": {
+                "id": "config-currency-eur",
+                "fn": "config.currency",
+                "code": "EUR"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "name": "Euro",
+                    "code": 978,
+                    "precision": 2,
+                    "subunit": 100,
+                    "symbol": "€",
+                    "symbol_first": true,
+                    "decimal_mark": ",",
+                    "thousands_separator": "."
+                }
+            }
+        },
+        {
+            "id": "config-currency-try",
+            "in": {
+                "id": "config-currency-try",
+                "fn": "config.currency",
+                "code": "TRY"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "name": "Turkish Lira",
+                    "code": 949,
+                    "precision": 2,
+                    "subunit": 100,
+                    "symbol": "₺",
+                    "symbol_first": true,
+                    "decimal_mark": ",",
+                    "thousands_separator": "."
+                }
+            }
+        },
+        {
+            "id": "config-currency-jpy",
+            "in": {
+                "id": "config-currency-jpy",
+                "fn": "config.currency",
+                "code": "JPY"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "name": "Yen",
+                    "code": 392,
+                    "precision": 0,
+                    "subunit": 1,
+                    "symbol": "¥",
+                    "symbol_first": true,
+                    "decimal_mark": ".",
+                    "thousands_separator": ","
+                }
+            }
+        },
+        {
+            "id": "config-currency-kwd",
+            "in": {
+                "id": "config-currency-kwd",
+                "fn": "config.currency",
+                "code": "KWD"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "name": "Kuwaiti Dinar",
+                    "code": 414,
+                    "precision": 3,
+                    "subunit": 1000,
+                    "symbol": "د.ك",
+                    "symbol_first": true,
+                    "decimal_mark": ".",
+                    "thousands_separator": ","
+                }
+            }
+        },
+        {
+            "id": "config-currency-jod",
+            "in": {
+                "id": "config-currency-jod",
+                "fn": "config.currency",
+                "code": "JOD"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "name": "Jordanian Dinar",
+                    "code": 400,
+                    "precision": 3,
+                    "subunit": 100,
+                    "symbol": "د.ا",
+                    "symbol_first": true,
+                    "decimal_mark": ".",
+                    "thousands_separator": ","
+                }
+            }
+        },
+        {
+            "id": "config-currency-mga",
+            "in": {
+                "id": "config-currency-mga",
+                "fn": "config.currency",
+                "code": "MGA"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "name": "Malagasy Ariary",
+                    "code": 969,
+                    "precision": 2,
+                    "subunit": 5,
+                    "symbol": "Ar",
+                    "symbol_first": true,
+                    "decimal_mark": ".",
+                    "thousands_separator": ","
+                }
+            }
+        },
+        {
+            "id": "config-currency-mru",
+            "in": {
+                "id": "config-currency-mru",
+                "fn": "config.currency",
+                "code": "MRU"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "name": "Ouguiya",
+                    "code": 929,
+                    "precision": 2,
+                    "subunit": 5,
+                    "symbol": "UM",
+                    "symbol_first": false,
+                    "decimal_mark": ".",
+                    "thousands_separator": ","
+                }
+            }
+        },
+        {
+            "id": "config-currency-cdf",
+            "in": {
+                "id": "config-currency-cdf",
+                "fn": "config.currency",
+                "code": "CDF"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "name": "Congolese Franc",
+                    "code": 976,
+                    "precision": 2,
+                    "subunit": 100,
+                    "symbol": "Fr",
+                    "symbol_first": false,
+                    "decimal_mark": ".",
+                    "thousands_separator": ","
+                }
+            }
+        },
+        {
+            "id": "config-currency-aud",
+            "in": {
+                "id": "config-currency-aud",
+                "fn": "config.currency",
+                "code": "AUD"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "name": "Australian Dollar",
+                    "code": 36,
+                    "precision": 2,
+                    "subunit": 100,
+                    "symbol": "$",
+                    "symbol_first": true,
+                    "decimal_mark": ".",
+                    "thousands_separator": " "
+                }
+            }
+        }
+    ]
+}

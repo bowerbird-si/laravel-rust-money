@@ -5,37 +5,545 @@ schema = 1
 [upstream]
 package = "akaunting/laravel-money"
 version = "6.1.0"
-commit = "2e8a0c025efb1fad3507a606bfee8856a79181c3"     # the full commit SHA of that release
+commit = "2e8a0c025efb1fad3507a606bfee8856a79181c3"
 license = "MIT"
 url = "https://github.com/akaunting/laravel-money"
 
 [environment]
 # The normative PHP environment, pinned by digest. Fixtures generated elsewhere are not committed.
-image = "dunglas/frankenphp:1.13.1-php8.4-bookworm@sha256:433c1d21d37e256069cd65fbb475cc0d2f75240e49a20584712bbe155b033814"
-php = "8.4"
+image = "dunglas/frankenphp:1.13.1-php8.5-bookworm@sha256:0e36938ef0ec00d872c1cbadecf3fdcea15e445b9d86e0f2fc8ab07ed17686de"
+php = "8.5"
 
 [environment.packages]
 "akaunting/laravel-money" = "6.1.0"
+"illuminate/config" = "v13.46.0"
+"illuminate/container" = "v13.46.0"
+"illuminate/support" = "v13.46.0"
+"illuminate/translation" = "v13.46.0"
+"illuminate/validation" = "v13.46.0"
 
 [regenerate]
-setup = "install-php-extensions @composer >/dev/null"
+setup = "install-php-extensions intl @composer >/dev/null"
 command = "conformance/generate.sh"
 outputs = ["conformance/fixtures"]
 
 [fixtures]
-count = 0
+count = 174
 source = "self"
 
 [parity]
 level = "partial"
 verified = 2026-12-14
 
-# One row per upstream ability, all `planned` at first. Mark at least one row core = true.
-# A covered ability names specific tests or cases, for example:
-# tests = ["tests/limit.rs::multibyte_ellipsis", "conformance/cases/str.json#limit-multibyte"]
-# See the php-parity skill.
+# ---------------------------------------------------------------------------
+# Configuration defaults (config/money.php)
+# ---------------------------------------------------------------------------
+
 [[ability]]
-id = "example"
-upstream = "Replace with the first ability of akaunting/laravel-money"
+id = "config.defaults.currency"
+upstream = "config('money.defaults.currency') / MONEY_DEFAULTS_CURRENCY (default 'USD')"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-money-core/tests/conformance.rs::config_defaults",
+  "conformance/fixtures/config-defaults.json#config-default-currency",
+]
+
+[[ability]]
+id = "config.defaults.convert"
+upstream = "config('money.defaults.convert') / MONEY_DEFAULTS_CONVERT (default false)"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-money-core/tests/conformance.rs::config_defaults",
+  "conformance/fixtures/config-defaults.json#config-default-convert",
+]
+
+[[ability]]
+id = "config.currencies"
+upstream = "config('money.currencies') built-in 171 ISO 4217 currency definitions"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-money-core/tests/conformance.rs::config_defaults",
+  "conformance/fixtures/config-defaults.json#config-currencies-count",
+  "conformance/fixtures/config-defaults.json#config-currency-usd",
+  "conformance/fixtures/config-defaults.json#config-currency-jod",
+  "conformance/fixtures/config-defaults.json#config-currency-mga",
+]
+
+# ---------------------------------------------------------------------------
+# Currency (src/Currency.php)
+# ---------------------------------------------------------------------------
+
+[[ability]]
+id = "currency.construct"
+upstream = "new Currency(string $currency) with case-insensitive trimmed lookup and OutOfBoundsException on unknown code"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-money-core/tests/conformance.rs::currencies",
+  "conformance/fixtures/currency.json#currency-construct-usd",
+  "conformance/fixtures/currency.json#currency-construct-lowercase-trimmed",
+  "conformance/fixtures/currency.json#currency-construct-unknown",
+]
+
+[[ability]]
+id = "currency.static_factories"
+upstream = "Currency::USD(), Currency::EUR(), Currency::TRY(), etc. static factory constructors"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-money-core/tests/conformance.rs::currencies",
+  "conformance/fixtures/currency.json#currency-static-factory-usd",
+  "conformance/fixtures/currency.json#currency-static-factory-try",
+]
+
+[[ability]]
+id = "currency.registry"
+upstream = "Currency::getCurrencies() and Currency::setCurrencies(array) custom currency registry"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-money-core/tests/conformance.rs::currencies",
+  "conformance/fixtures/currency.json#currency-custom-registry",
+]
+
+[[ability]]
+id = "currency.accessors"
+upstream = "Currency getters: getCurrency, getName, getCode, getRate, getPrecision, getSubunit, getSymbol, isSymbolFirst, getDecimalMark, getThousandsSeparator, getPrefix, getSuffix"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-money-core/tests/conformance.rs::currencies",
+  "conformance/fixtures/currency.json#currency-construct-usd",
+  "conformance/fixtures/currency.json#currency-construct-cdf-suffix",
+  "conformance/fixtures/currency.json#currency-construct-jpy-zero-precision",
+  "conformance/fixtures/currency.json#currency-construct-jod-subunit-100",
+  "conformance/fixtures/currency.json#currency-construct-mga-subunit-5",
+]
+
+[[ability]]
+id = "currency.equals"
+upstream = "Currency::equals(Currency $other)"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-money-core/tests/conformance.rs::currencies",
+  "conformance/fixtures/currency.json#currency-equals-same",
+  "conformance/fixtures/currency.json#currency-equals-different",
+]
+
+[[ability]]
+id = "currency.render"
+upstream = "Currency::render() and __toString() ('CODE (Name)')"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-money-core/tests/conformance.rs::currencies",
+  "conformance/fixtures/currency.json#currency-render-usd",
+  "conformance/fixtures/currency.json#currency-render-try",
+]
+
+[[ability]]
+id = "currency.serialization"
+upstream = "Currency::toArray(), toJson(), and jsonSerialize()"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-money-core/tests/conformance.rs::currencies",
+  "conformance/fixtures/currency.json#currency-to-array-usd",
+  "conformance/fixtures/currency.json#currency-to-array-cdf",
+  "conformance/fixtures/currency.json#currency-to-json-usd",
+]
+
+[[ability]]
+id = "currency.macroable"
+upstream = "Currency::macro() dynamic static macros (Illuminate Macroable)"
+status = "diverged"
+core = false
+reason = "Rust uses extension traits instead of runtime static method registration."
+
+# ---------------------------------------------------------------------------
+# Money construction, inspection, and locale (src/Money.php)
+# ---------------------------------------------------------------------------
+
+[[ability]]
+id = "money.construct_numeric"
+upstream = "new Money(int|float|Money $amount, Currency $currency, bool $convert = false)"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-money-core/tests/conformance.rs::money_construction",
+  "conformance/fixtures/money-construct.json#money-construct-int-minor",
+  "conformance/fixtures/money-construct.json#money-construct-int-convert",
+  "conformance/fixtures/money-construct.json#money-construct-float-rounded",
+  "conformance/fixtures/money-construct.json#money-construct-big-convert",
+  "conformance/fixtures/money-construct.json#money-construct-from-money",
+]
+
+[[ability]]
+id = "money.construct_string"
+upstream = "new Money(string $amount, Currency $currency, bool $convert = false) parsing formatted strings and rejecting invalid text"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-money-core/tests/conformance.rs::money_construction",
+  "conformance/fixtures/money-construct.json#money-construct-string-usd-formatted",
+  "conformance/fixtures/money-construct.json#money-construct-string-eur-formatted",
+  "conformance/fixtures/money-construct.json#money-construct-string-negative",
+  "conformance/fixtures/money-construct.json#money-construct-string-invalid",
+  "conformance/fixtures/money-construct.json#money-construct-string-callable-rejected",
+]
+
+[[ability]]
+id = "money.construct_closure"
+upstream = "new Money(Closure $amount, Currency $currency, bool $convert = false) invoking closures only"
+status = "covered"
+core = false
+tests = [
+  "crates/laravel-rust-money-core/tests/conformance.rs::money_construction",
+  "conformance/fixtures/money-construct.json#money-construct-from-closure",
+]
+
+[[ability]]
+id = "money.static_factories"
+upstream = "Money::USD($amount, $convert = false), Money::EUR(...), etc. static constructors"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-money-core/tests/conformance.rs::money_construction",
+  "conformance/fixtures/money-construct.json#money-static-factory-usd",
+  "conformance/fixtures/money-construct.json#money-static-factory-missing-amount",
+]
+
+[[ability]]
+id = "money.locale"
+upstream = "Money::getLocale() (default 'en_GB') and Money::setLocale(?string) hyphen-to-underscore normalization"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-money-core/tests/conformance.rs::money_construction",
+  "conformance/fixtures/money-construct.json#money-locale-default",
+  "conformance/fixtures/money-construct.json#money-locale-hyphen-normalized",
+  "conformance/fixtures/money-construct.json#money-locale-empty-fallback",
+]
+
+[[ability]]
+id = "money.getters"
+upstream = "Money::getAmount(), getRoundedAmount(), getValue(), getCurrency(), and isSameCurrency()"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-money-core/tests/conformance.rs::money_construction",
+  "conformance/fixtures/money-construct.json#money-construct-int-minor",
+  "conformance/fixtures/money-construct.json#money-construct-float-rounded",
+  "conformance/fixtures/money-construct.json#money-same-currency-true",
+  "conformance/fixtures/money-construct.json#money-same-currency-false",
+]
+
+[[ability]]
+id = "money.predicates"
+upstream = "Money::isZero(), isPositive(), and isNegative()"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-money-core/tests/conformance.rs::money_arithmetic",
+  "conformance/fixtures/money-arithmetic.json#predicates-zero",
+  "conformance/fixtures/money-arithmetic.json#predicates-positive",
+  "conformance/fixtures/money-arithmetic.json#predicates-negative",
+]
+
+[[ability]]
+id = "money.compare"
+upstream = "Money::compare(), equals(), greaterThan(), greaterThanOrEqual(), lessThan(), lessThanOrEqual()"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-money-core/tests/conformance.rs::money_arithmetic",
+  "conformance/fixtures/money-arithmetic.json#cmp-less",
+  "conformance/fixtures/money-arithmetic.json#cmp-equal",
+  "conformance/fixtures/money-arithmetic.json#cmp-greater",
+  "conformance/fixtures/money-arithmetic.json#cmp-currency-mismatch",
+]
+
+[[ability]]
+id = "money.mutability"
+upstream = "Money::mutable(), immutable(), isMutable(), and isImmutable() runtime mutability toggle"
+status = "diverged"
+core = false
+reason = "Money is an immutable value type in Rust; ownership and bindings replace runtime mutability flags."
+
+[[ability]]
+id = "money.macroable"
+upstream = "Money::macro() dynamic static macros (Illuminate Macroable)"
+status = "diverged"
+core = false
+reason = "Rust uses extension traits instead of runtime static method registration."
+
+# ---------------------------------------------------------------------------
+# Money arithmetic, rounding, conversion, and allocation (src/Money.php)
+# ---------------------------------------------------------------------------
+
+[[ability]]
+id = "money.add"
+upstream = "Money::add(int|float|Money $addend, int $roundingMode = ROUND_HALF_UP)"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-money-core/tests/conformance.rs::money_arithmetic",
+  "conformance/fixtures/money-arithmetic.json#add-money-int",
+  "conformance/fixtures/money-arithmetic.json#add-money-decimal",
+  "conformance/fixtures/money-arithmetic.json#add-scalar",
+  "conformance/fixtures/money-arithmetic.json#add-currency-mismatch",
+]
+
+[[ability]]
+id = "money.subtract"
+upstream = "Money::subtract(int|float|Money $subtrahend, int $roundingMode = ROUND_HALF_UP)"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-money-core/tests/conformance.rs::money_arithmetic",
+  "conformance/fixtures/money-arithmetic.json#sub-money-decimal",
+  "conformance/fixtures/money-arithmetic.json#sub-scalar-negative",
+  "conformance/fixtures/money-arithmetic.json#sub-currency-mismatch",
+]
+
+[[ability]]
+id = "money.multiply"
+upstream = "Money::multiply(int|float $multiplier, int $roundingMode = ROUND_HALF_UP)"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-money-core/tests/conformance.rs::money_arithmetic",
+  "conformance/fixtures/money-arithmetic.json#mul-int",
+  "conformance/fixtures/money-arithmetic.json#mul-half-up-pos",
+  "conformance/fixtures/money-arithmetic.json#mul-half-down-pos",
+  "conformance/fixtures/money-arithmetic.json#mul-half-even-pos",
+  "conformance/fixtures/money-arithmetic.json#mul-half-odd-pos",
+  "conformance/fixtures/money-arithmetic.json#mul-half-up-neg",
+]
+
+[[ability]]
+id = "money.divide"
+upstream = "Money::divide(int|float $divisor, int $roundingMode = ROUND_HALF_UP)"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-money-core/tests/conformance.rs::money_arithmetic",
+  "conformance/fixtures/money-arithmetic.json#div-exact",
+  "conformance/fixtures/money-arithmetic.json#div-half-up",
+  "conformance/fixtures/money-arithmetic.json#div-half-down",
+  "conformance/fixtures/money-arithmetic.json#div-half-even",
+  "conformance/fixtures/money-arithmetic.json#div-half-odd",
+  "conformance/fixtures/money-arithmetic.json#div-by-zero",
+]
+
+[[ability]]
+id = "money.convert"
+upstream = "Money::convert(Currency $currency, int|float $ratio, int $roundingMode = ROUND_HALF_UP)"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-money-core/tests/conformance.rs::money_arithmetic",
+  "conformance/fixtures/money-arithmetic.json#convert-usd-to-try",
+  "conformance/fixtures/money-arithmetic.json#convert-usd-to-jpy-target-precision",
+  "conformance/fixtures/money-arithmetic.json#convert-invalid-mode",
+]
+
+[[ability]]
+id = "money.round"
+upstream = "Money::round(int|float $amount, int $mode = ROUND_HALF_UP) supporting ROUND_HALF_UP, DOWN, EVEN, ODD"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-money-core/tests/conformance.rs::money_arithmetic",
+  "conformance/fixtures/money-arithmetic.json#round-half-up-usd",
+  "conformance/fixtures/money-arithmetic.json#round-half-down-usd",
+  "conformance/fixtures/money-arithmetic.json#round-half-even-usd",
+  "conformance/fixtures/money-arithmetic.json#round-half-odd-usd",
+  "conformance/fixtures/money-arithmetic.json#round-invalid-mode",
+]
+
+[[ability]]
+id = "money.allocate"
+upstream = "Money::allocate(array $ratios) exact cent-preserving allocation"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-money-core/tests/conformance.rs::money_arithmetic",
+  "conformance/fixtures/money-arithmetic.json#allocate-100-equal-3",
+  "conformance/fixtures/money-arithmetic.json#allocate-101-equal-3",
+  "conformance/fixtures/money-arithmetic.json#allocate-5-3-7",
+  "conformance/fixtures/money-arithmetic.json#allocate-5-7-3",
+  "conformance/fixtures/money-arithmetic.json#allocate-negative-100",
+  "conformance/fixtures/money-arithmetic.json#allocate-fractional-100-5",
+  "conformance/fixtures/money-arithmetic.json#allocate-empty-ratios",
+  "conformance/fixtures/money-arithmetic.json#allocate-zero-sum-ratios",
+  "conformance/fixtures/money-arithmetic.json#allocate-canceling-ratios",
+]
+
+# ---------------------------------------------------------------------------
+# Money formatting and serialization (src/Money.php)
+# ---------------------------------------------------------------------------
+
+[[ability]]
+id = "money.format"
+upstream = "Money::format() formatted currency string with prefix, suffix, and negative-zero normalization"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-money-core/tests/conformance.rs::money_formatting",
+  "conformance/fixtures/money-format.json#format-usd-decimal-minor",
+  "conformance/fixtures/money-format.json#format-try-decimal-minor",
+  "conformance/fixtures/money-format.json#format-tiny-negative-zero",
+  "conformance/fixtures/money-format.json#format-cdf-suffix-neg",
+  "conformance/fixtures/money-format.json#format-mga-subunit-5",
+  "conformance/fixtures/money-format.json#format-jod-subunit-100-prec-3",
+]
+
+[[ability]]
+id = "money.format_simple"
+upstream = "Money::formatSimple() formatted number without currency symbol"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-money-core/tests/conformance.rs::money_formatting",
+  "conformance/fixtures/money-format.json#format-simple-1",
+  "conformance/fixtures/money-format.json#format-simple-100000",
+  "conformance/fixtures/money-format.json#format-simple-negative",
+  "conformance/fixtures/money-format.json#format-simple-tiny-negative",
+]
+
+[[ability]]
+id = "money.format_without_zeroes"
+upstream = "Money::formatWithoutZeroes() omitting fractional zeroes for whole amounts"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-money-core/tests/conformance.rs::money_formatting",
+  "conformance/fixtures/money-format.json#format-without-zeroes-whole",
+  "conformance/fixtures/money-format.json#format-without-zeroes-fraction",
+  "conformance/fixtures/money-format.json#format-without-zeroes-tiny-negative",
+  "conformance/fixtures/money-format.json#format-without-zeroes-suffix",
+]
+
+[[ability]]
+id = "money.format_for_humans"
+upstream = "Money::formatForHumans(?string $locale = null, ?Closure $callback = null)"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-money-core/tests/conformance.rs::money_formatting",
+  "conformance/fixtures/money-format.json#format-humans-usd-en-us",
+  "conformance/fixtures/money-format.json#format-humans-eur-nl-nl",
+  "conformance/fixtures/money-format.json#format-humans-tiny-negative",
+  "conformance/fixtures/money-format.json#format-humans-millions-en-us",
+  "conformance/fixtures/money-format.json#format-humans-billions-en-us",
+]
+
+[[ability]]
+id = "money.format_locale"
+upstream = "Money::formatLocale(?string $locale = null, ?Closure $callback = null)"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-money-core/tests/conformance.rs::money_formatting",
+  "conformance/fixtures/money-format.json#format-locale-try-tr-tr",
+  "conformance/fixtures/money-format.json#format-locale-usd-en-us",
+  "conformance/fixtures/money-format.json#format-locale-usd-en-gb",
+  "conformance/fixtures/money-format.json#format-locale-eur-de-de",
+  "conformance/fixtures/money-format.json#format-locale-eur-fr-fr",
+  "conformance/fixtures/money-format.json#format-locale-eur-nl-nl",
+  "conformance/fixtures/money-format.json#format-locale-jpy-ja-jp",
+  "conformance/fixtures/money-format.json#format-locale-callback-zero-digits",
+]
+
+[[ability]]
+id = "money.serialization"
+upstream = "Money::toArray(), toJson(), jsonSerialize(), render(), and __toString()"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-money-core/tests/conformance.rs::money_construction",
+  "conformance/fixtures/money-construct.json#money-to-array-usd",
+  "conformance/fixtures/money-construct.json#money-to-json-usd",
+]
+
+# ---------------------------------------------------------------------------
+# Casts, validation, helpers, service provider, and Blade (Laravel adapter)
+# ---------------------------------------------------------------------------
+
+[[ability]]
+id = "cast.money"
+upstream = "Akaunting\\Money\\Casts\\MoneyCast and Money::castUsing()"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-money-core/tests/conformance.rs::laravel_core_behaviors",
+  "conformance/fixtures/laravel-integration.json#cast-money-get-valid",
+  "conformance/fixtures/laravel-integration.json#cast-money-get-string-amount",
+  "conformance/fixtures/laravel-integration.json#cast-money-set-valid",
+]
+
+[[ability]]
+id = "cast.currency"
+upstream = "Akaunting\\Money\\Casts\\CurrencyCast and Currency::castUsing()"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-money-core/tests/conformance.rs::laravel_core_behaviors",
+  "conformance/fixtures/laravel-integration.json#cast-currency-get-valid",
+  "conformance/fixtures/laravel-integration.json#cast-currency-get-lowercase",
+  "conformance/fixtures/laravel-integration.json#cast-currency-set-valid",
+]
+
+[[ability]]
+id = "validation.currency_rule"
+upstream = "Akaunting\\Money\\Rules\\CurrencyRule case-insensitive currency validation"
+status = "planned"
+core = true
+
+[[ability]]
+id = "validation.currency_code_rule"
+upstream = "Validator::extend('currency_code', ...) case-sensitive currency validation"
+status = "planned"
+core = true
+
+[[ability]]
+id = "helpers.money"
+upstream = "money($amount, ?$currency = null, ?$convert = null) global helper"
+status = "planned"
+core = true
+
+[[ability]]
+id = "helpers.currency"
+upstream = "currency(?$currency = null) global helper"
+status = "planned"
+core = true
+
+[[ability]]
+id = "provider.register_and_boot"
+upstream = "Akaunting\\Money\\Provider config merge, default locale, currencies, rules, and Blade registration"
+status = "planned"
+core = true
+
+[[ability]]
+id = "provider.publish_config"
+upstream = "Akaunting\\Money\\Provider publishes config/money.php via vendor:publish --tag money"
+status = "diverged"
+core = false
+reason = "Laravel for Rust reads typed MoneyConfig from MONEY_DEFAULTS_* environment variables and application code instead of publishing a PHP config file."
+
+[[ability]]
+id = "blade.directives"
+upstream = "@money(...) and @currency(...) Blade directives"
+status = "planned"
+core = true
+
+[[ability]]
+id = "blade.components"
+upstream = "<x-money /> and <x-currency /> Blade view components"
 status = "planned"
 core = true

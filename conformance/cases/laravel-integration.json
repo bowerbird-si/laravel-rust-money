@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "cases": [
+    { "id": "cast-money-get-valid", "fn": "cast.money_get", "value": "{\"amount\":1000,\"currency\":\"USD\"}" },
+    { "id": "cast-money-get-string-amount", "fn": "cast.money_get", "value": "{\"amount\":\"1000\",\"currency\":\"USD\"}" },
+    { "id": "cast-money-get-non-string", "fn": "cast.money_get", "value": [] },
+    { "id": "cast-money-get-non-json", "fn": "cast.money_get", "value": "testing" },
+    { "id": "cast-money-get-missing-keys", "fn": "cast.money_get", "value": "{\"key\":\"value\"}" },
+    { "id": "cast-money-set-valid", "fn": "cast.money_set", "amount": "1200", "currency": "USD" },
+    { "id": "cast-money-set-invalid", "fn": "cast.money_set_invalid", "value": 1000 },
+    { "id": "cast-currency-get-valid", "fn": "cast.currency_get", "value": "USD" },
+    { "id": "cast-currency-get-lowercase", "fn": "cast.currency_get", "value": "usd" },
+    { "id": "cast-currency-get-non-string", "fn": "cast.currency_get", "value": 1 },
+    { "id": "cast-currency-set-valid", "fn": "cast.currency_set", "currency": "USD" },
+    { "id": "cast-currency-set-invalid", "fn": "cast.currency_set_invalid", "value": "USD" },
+    { "id": "rule-currency-valid-upper", "fn": "rule.currency_rule", "value": "USD" },
+    { "id": "rule-currency-valid-lower", "fn": "rule.currency_rule", "value": "usd" },
+    { "id": "rule-currency-invalid", "fn": "rule.currency_rule", "value": "rad" },
+    { "id": "rule-currency-non-string", "fn": "rule.currency_rule", "value": 840 },
+    { "id": "rule-currency-code-valid-upper", "fn": "rule.currency_code", "value": "USD" },
+    { "id": "rule-currency-code-lower-fails", "fn": "rule.currency_code", "value": "usd" },
+    { "id": "rule-currency-code-unknown-fails", "fn": "rule.currency_code", "value": "XYZ" },
+    { "id": "rule-currency-code-int-fails", "fn": "rule.currency_code", "value": 840 },
+    { "id": "rule-currency-code-bool-fails", "fn": "rule.currency_code", "value": true },
+    { "id": "rule-currency-code-array-fails", "fn": "rule.currency_code", "value": ["USD"] },
+    { "id": "helper-money-default", "fn": "helper.money", "amount": 25, "currency": null, "convert": null },
+    { "id": "helper-money-explicit", "fn": "helper.money", "amount": 25, "currency": "TRY", "convert": false },
+    { "id": "helper-money-convert", "fn": "helper.money", "amount": 1000, "currency": "GBP", "convert": true },
+    { "id": "helper-currency-default", "fn": "helper.currency", "currency": null },
+    { "id": "helper-currency-explicit", "fn": "helper.currency", "currency": "TRY" }
+  ]
+}

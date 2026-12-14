@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "cases": [
+    { "id": "config-default-currency", "fn": "config.default_currency" },
+    { "id": "config-default-convert", "fn": "config.default_convert" },
+    { "id": "config-currencies-count", "fn": "config.currencies_count" },
+    { "id": "config-currency-usd", "fn": "config.currency", "code": "USD" },
+    { "id": "config-currency-eur", "fn": "config.currency", "code": "EUR" },
+    { "id": "config-currency-try", "fn": "config.currency", "code": "TRY" },
+    { "id": "config-currency-jpy", "fn": "config.currency", "code": "JPY" },
+    { "id": "config-currency-kwd", "fn": "config.currency", "code": "KWD" },
+    { "id": "config-currency-jod", "fn": "config.currency", "code": "JOD" },
+    { "id": "config-currency-mga", "fn": "config.currency", "code": "MGA" },
+    { "id": "config-currency-mru", "fn": "config.currency", "code": "MRU" },
+    { "id": "config-currency-cdf", "fn": "config.currency", "code": "CDF" },
+    { "id": "config-currency-aud", "fn": "config.currency", "code": "AUD" }
+  ]
+}

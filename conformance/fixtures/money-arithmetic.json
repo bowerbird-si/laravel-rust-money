@@ -1,0 +1,1169 @@
+{
+    "schema": 1,
+    "generated_by": {
+        "generator": "conformance/php/generate.php",
+        "php": "8.5.12",
+        "icu": "76.1",
+        "packages": {
+            "akaunting/laravel-money": "6.1.0",
+            "brick/math": "1.0.0",
+            "carbonphp/carbon-doctrine-types": "3.2.1",
+            "doctrine/inflector": "2.1.1",
+            "doctrine/lexer": "3.0.3",
+            "egulias/email-validator": "4.0.5",
+            "graham-campbell/result-type": "v1.2.0",
+            "illuminate/bus": "v13.46.0",
+            "illuminate/collections": "v13.46.0",
+            "illuminate/conditionable": "v13.46.0",
+            "illuminate/config": "v13.46.0",
+            "illuminate/container": "v13.46.0",
+            "illuminate/contracts": "v13.46.0",
+            "illuminate/events": "v13.46.0",
+            "illuminate/filesystem": "v13.46.0",
+            "illuminate/macroable": "v13.46.0",
+            "illuminate/pipeline": "v13.46.0",
+            "illuminate/reflection": "v13.46.0",
+            "illuminate/support": "v13.46.0",
+            "illuminate/translation": "v13.46.0",
+            "illuminate/validation": "v13.46.0",
+            "illuminate/view": "v13.46.0",
+            "nesbot/carbon": "3.15.2",
+            "phpoption/phpoption": "1.10.0",
+            "psr/clock": "1.0.0",
+            "psr/container": "2.0.2",
+            "psr/simple-cache": "3.0.0",
+            "symfony/clock": "v8.2.0",
+            "symfony/deprecation-contracts": "v3.8.1",
+            "symfony/finder": "v8.2.1",
+            "symfony/http-foundation": "v8.2.1",
+            "symfony/mime": "v8.2.1",
+            "symfony/polyfill-ctype": "v1.37.0",
+            "symfony/polyfill-deepclone": "v1.44.1",
+            "symfony/polyfill-intl-idn": "v1.43.0",
+            "symfony/polyfill-intl-normalizer": "v1.43.0",
+            "symfony/polyfill-mbstring": "v1.44.1",
+            "symfony/polyfill-php80": "v1.43.0",
+            "symfony/polyfill-php84": "v1.43.0",
+            "symfony/polyfill-php85": "v1.44.0",
+            "symfony/polyfill-php86": "v1.44.1",
+            "symfony/polyfill-time": "v1.42.0",
+            "symfony/translation": "v8.2.1",
+            "symfony/translation-contracts": "v3.8.1",
+            "vlucas/phpdotenv": "v5.8.1",
+            "voku/portable-ascii": "2.1.1"
+        }
+    },
+    "group": "money-arithmetic",
+    "cases": [
+        {
+            "id": "cmp-less",
+            "in": {
+                "id": "cmp-less",
+                "fn": "money.compare",
+                "a": 50,
+                "b": 100,
+                "currency_a": "USD",
+                "currency_b": "USD"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "compare": -1,
+                    "equals": false,
+                    "greater_than": false,
+                    "greater_than_or_equal": false,
+                    "less_than": true,
+                    "less_than_or_equal": true
+                }
+            }
+        },
+        {
+            "id": "cmp-equal",
+            "in": {
+                "id": "cmp-equal",
+                "fn": "money.compare",
+                "a": 100,
+                "b": 100,
+                "currency_a": "USD",
+                "currency_b": "USD"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "compare": 0,
+                    "equals": true,
+                    "greater_than": false,
+                    "greater_than_or_equal": true,
+                    "less_than": false,
+                    "less_than_or_equal": true
+                }
+            }
+        },
+        {
+            "id": "cmp-greater",
+            "in": {
+                "id": "cmp-greater",
+                "fn": "money.compare",
+                "a": 200,
+                "b": 100,
+                "currency_a": "USD",
+                "currency_b": "USD"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "compare": 1,
+                    "equals": false,
+                    "greater_than": true,
+                    "greater_than_or_equal": true,
+                    "less_than": false,
+                    "less_than_or_equal": false
+                }
+            }
+        },
+        {
+            "id": "cmp-currency-mismatch",
+            "in": {
+                "id": "cmp-currency-mismatch",
+                "fn": "money.compare",
+                "a": 100,
+                "b": 100,
+                "currency_a": "USD",
+                "currency_b": "TRY"
+            },
+            "out": {
+                "ok": false,
+                "exception": "InvalidArgumentException",
+                "message": "Different currencies \"USD (US Dollar)\" and \"TRY (Turkish Lira)\""
+            }
+        },
+        {
+            "id": "predicates-zero",
+            "in": {
+                "id": "predicates-zero",
+                "fn": "money.predicates",
+                "amount": 0,
+                "currency": "USD"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "is_zero": true,
+                    "is_positive": false,
+                    "is_negative": false
+                }
+            }
+        },
+        {
+            "id": "predicates-positive",
+            "in": {
+                "id": "predicates-positive",
+                "fn": "money.predicates",
+                "amount": 1,
+                "currency": "USD"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "is_zero": false,
+                    "is_positive": true,
+                    "is_negative": false
+                }
+            }
+        },
+        {
+            "id": "predicates-negative",
+            "in": {
+                "id": "predicates-negative",
+                "fn": "money.predicates",
+                "amount": -1,
+                "currency": "USD"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "is_zero": false,
+                    "is_positive": false,
+                    "is_negative": true
+                }
+            }
+        },
+        {
+            "id": "add-money-int",
+            "in": {
+                "id": "add-money-int",
+                "fn": "money.add",
+                "a": 10,
+                "b": 15,
+                "currency_a": "USD",
+                "currency_b": "USD"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "amount": 25,
+                    "rounded_amount": 25,
+                    "value": 0.25,
+                    "currency": "USD",
+                    "formatted": "$0.25",
+                    "render": "$0.25"
+                }
+            }
+        },
+        {
+            "id": "add-money-decimal",
+            "in": {
+                "id": "add-money-decimal",
+                "fn": "money.add",
+                "a": 1100.101,
+                "b": 1100.021,
+                "currency_a": "USD",
+                "currency_b": "USD"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "amount": 2200.12,
+                    "rounded_amount": 2200.12,
+                    "value": 22,
+                    "currency": "USD",
+                    "formatted": "$22.00",
+                    "render": "$22.00"
+                }
+            }
+        },
+        {
+            "id": "add-scalar",
+            "in": {
+                "id": "add-scalar",
+                "fn": "money.add_scalar",
+                "a": 100,
+                "b": 25.5,
+                "currency": "USD",
+                "mode": 1
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "amount": 125.5,
+                    "rounded_amount": 125.5,
+                    "value": 1.26,
+                    "currency": "USD",
+                    "formatted": "$1.26",
+                    "render": "$1.26"
+                }
+            }
+        },
+        {
+            "id": "add-currency-mismatch",
+            "in": {
+                "id": "add-currency-mismatch",
+                "fn": "money.add",
+                "a": 100,
+                "b": 100,
+                "currency_a": "USD",
+                "currency_b": "TRY"
+            },
+            "out": {
+                "ok": false,
+                "exception": "InvalidArgumentException",
+                "message": "Different currencies \"USD (US Dollar)\" and \"TRY (Turkish Lira)\""
+            }
+        },
+        {
+            "id": "sub-money-decimal",
+            "in": {
+                "id": "sub-money-decimal",
+                "fn": "money.subtract",
+                "a": 100.1,
+                "b": 100.02,
+                "currency_a": "USD",
+                "currency_b": "USD"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "amount": 0.08,
+                    "rounded_amount": 0.08,
+                    "value": 0,
+                    "currency": "USD",
+                    "formatted": "$0.00",
+                    "render": "$0.00"
+                }
+            }
+        },
+        {
+            "id": "sub-scalar-negative",
+            "in": {
+                "id": "sub-scalar-negative",
+                "fn": "money.subtract_scalar",
+                "a": 50,
+                "b": 120,
+                "currency": "USD",
+                "mode": 1
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "amount": -70,
+                    "rounded_amount": -70,
+                    "value": -0.7,
+                    "currency": "USD",
+                    "formatted": "-$0.70",
+                    "render": "-$0.70"
+                }
+            }
+        },
+        {
+            "id": "sub-currency-mismatch",
+            "in": {
+                "id": "sub-currency-mismatch",
+                "fn": "money.subtract",
+                "a": 100,
+                "b": 100,
+                "currency_a": "USD",
+                "currency_b": "TRY"
+            },
+            "out": {
+                "ok": false,
+                "exception": "InvalidArgumentException",
+                "message": "Different currencies \"USD (US Dollar)\" and \"TRY (Turkish Lira)\""
+            }
+        },
+        {
+            "id": "mul-int",
+            "in": {
+                "id": "mul-int",
+                "fn": "money.multiply",
+                "a": 1,
+                "factor": 15,
+                "currency": "USD",
+                "mode": 1
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "amount": 15,
+                    "rounded_amount": 15,
+                    "value": 0.15,
+                    "currency": "USD",
+                    "formatted": "$0.15",
+                    "render": "$0.15"
+                }
+            }
+        },
+        {
+            "id": "mul-half-up-pos",
+            "in": {
+                "id": "mul-half-up-pos",
+                "fn": "money.multiply",
+                "a": 5,
+                "factor": 0.5,
+                "currency": "JPY",
+                "mode": 1
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "amount": 3,
+                    "rounded_amount": 3,
+                    "value": 3,
+                    "currency": "JPY",
+                    "formatted": "¥3",
+                    "render": "¥3"
+                }
+            }
+        },
+        {
+            "id": "mul-half-down-pos",
+            "in": {
+                "id": "mul-half-down-pos",
+                "fn": "money.multiply",
+                "a": 5,
+                "factor": 0.5,
+                "currency": "JPY",
+                "mode": 2
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "amount": 2,
+                    "rounded_amount": 2,
+                    "value": 2,
+                    "currency": "JPY",
+                    "formatted": "¥2",
+                    "render": "¥2"
+                }
+            }
+        },
+        {
+            "id": "mul-half-even-pos",
+            "in": {
+                "id": "mul-half-even-pos",
+                "fn": "money.multiply",
+                "a": 5,
+                "factor": 0.5,
+                "currency": "JPY",
+                "mode": 3
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "amount": 2,
+                    "rounded_amount": 2,
+                    "value": 2,
+                    "currency": "JPY",
+                    "formatted": "¥2",
+                    "render": "¥2"
+                }
+            }
+        },
+        {
+            "id": "mul-half-odd-pos",
+            "in": {
+                "id": "mul-half-odd-pos",
+                "fn": "money.multiply",
+                "a": 5,
+                "factor": 0.5,
+                "currency": "JPY",
+                "mode": 4
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "amount": 3,
+                    "rounded_amount": 3,
+                    "value": 3,
+                    "currency": "JPY",
+                    "formatted": "¥3",
+                    "render": "¥3"
+                }
+            }
+        },
+        {
+            "id": "mul-half-up-neg",
+            "in": {
+                "id": "mul-half-up-neg",
+                "fn": "money.multiply",
+                "a": -5,
+                "factor": 0.5,
+                "currency": "JPY",
+                "mode": 1
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "amount": -3,
+                    "rounded_amount": -3,
+                    "value": -3,
+                    "currency": "JPY",
+                    "formatted": "-¥3",
+                    "render": "-¥3"
+                }
+            }
+        },
+        {
+            "id": "mul-half-down-neg",
+            "in": {
+                "id": "mul-half-down-neg",
+                "fn": "money.multiply",
+                "a": -5,
+                "factor": 0.5,
+                "currency": "JPY",
+                "mode": 2
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "amount": -2,
+                    "rounded_amount": -2,
+                    "value": -2,
+                    "currency": "JPY",
+                    "formatted": "-¥2",
+                    "render": "-¥2"
+                }
+            }
+        },
+        {
+            "id": "mul-half-even-neg",
+            "in": {
+                "id": "mul-half-even-neg",
+                "fn": "money.multiply",
+                "a": -5,
+                "factor": 0.5,
+                "currency": "JPY",
+                "mode": 3
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "amount": -2,
+                    "rounded_amount": -2,
+                    "value": -2,
+                    "currency": "JPY",
+                    "formatted": "-¥2",
+                    "render": "-¥2"
+                }
+            }
+        },
+        {
+            "id": "mul-half-odd-neg",
+            "in": {
+                "id": "mul-half-odd-neg",
+                "fn": "money.multiply",
+                "a": -5,
+                "factor": 0.5,
+                "currency": "JPY",
+                "mode": 4
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "amount": -3,
+                    "rounded_amount": -3,
+                    "value": -3,
+                    "currency": "JPY",
+                    "formatted": "-¥3",
+                    "render": "-¥3"
+                }
+            }
+        },
+        {
+            "id": "div-exact",
+            "in": {
+                "id": "div-exact",
+                "fn": "money.divide",
+                "a": 10,
+                "divisor": 5,
+                "currency": "USD",
+                "mode": 1
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "amount": 2,
+                    "rounded_amount": 2,
+                    "value": 0.02,
+                    "currency": "USD",
+                    "formatted": "$0.02",
+                    "render": "$0.02"
+                }
+            }
+        },
+        {
+            "id": "div-half-up",
+            "in": {
+                "id": "div-half-up",
+                "fn": "money.divide",
+                "a": 5,
+                "divisor": 2,
+                "currency": "JPY",
+                "mode": 1
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "amount": 3,
+                    "rounded_amount": 3,
+                    "value": 3,
+                    "currency": "JPY",
+                    "formatted": "¥3",
+                    "render": "¥3"
+                }
+            }
+        },
+        {
+            "id": "div-half-down",
+            "in": {
+                "id": "div-half-down",
+                "fn": "money.divide",
+                "a": 5,
+                "divisor": 2,
+                "currency": "JPY",
+                "mode": 2
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "amount": 2,
+                    "rounded_amount": 2,
+                    "value": 2,
+                    "currency": "JPY",
+                    "formatted": "¥2",
+                    "render": "¥2"
+                }
+            }
+        },
+        {
+            "id": "div-half-even",
+            "in": {
+                "id": "div-half-even",
+                "fn": "money.divide",
+                "a": 5,
+                "divisor": 2,
+                "currency": "JPY",
+                "mode": 3
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "amount": 2,
+                    "rounded_amount": 2,
+                    "value": 2,
+                    "currency": "JPY",
+                    "formatted": "¥2",
+                    "render": "¥2"
+                }
+            }
+        },
+        {
+            "id": "div-half-odd",
+            "in": {
+                "id": "div-half-odd",
+                "fn": "money.divide",
+                "a": 5,
+                "divisor": 2,
+                "currency": "JPY",
+                "mode": 4
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "amount": 3,
+                    "rounded_amount": 3,
+                    "value": 3,
+                    "currency": "JPY",
+                    "formatted": "¥3",
+                    "render": "¥3"
+                }
+            }
+        },
+        {
+            "id": "div-by-zero",
+            "in": {
+                "id": "div-by-zero",
+                "fn": "money.divide",
+                "a": 100,
+                "divisor": 0,
+                "currency": "USD",
+                "mode": 1
+            },
+            "out": {
+                "ok": false,
+                "exception": "InvalidArgumentException",
+                "message": "Division by zero"
+            }
+        },
+        {
+            "id": "convert-usd-to-try",
+            "in": {
+                "id": "convert-usd-to-try",
+                "fn": "money.convert",
+                "a": 100,
+                "from": "USD",
+                "to": "TRY",
+                "ratio": 3.5,
+                "mode": 1
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "amount": 350,
+                    "rounded_amount": 350,
+                    "value": 3.5,
+                    "currency": "TRY",
+                    "formatted": "₺3,50",
+                    "render": "₺3,50"
+                }
+            }
+        },
+        {
+            "id": "convert-usd-to-jpy-target-precision",
+            "in": {
+                "id": "convert-usd-to-jpy-target-precision",
+                "fn": "money.convert",
+                "a": 100,
+                "from": "USD",
+                "to": "JPY",
+                "ratio": 1.555,
+                "mode": 1
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "amount": 156,
+                    "rounded_amount": 156,
+                    "value": 156,
+                    "currency": "JPY",
+                    "formatted": "¥156",
+                    "render": "¥156"
+                }
+            }
+        },
+        {
+            "id": "convert-invalid-mode",
+            "in": {
+                "id": "convert-invalid-mode",
+                "fn": "money.convert",
+                "a": 100,
+                "from": "USD",
+                "to": "TRY",
+                "ratio": 3.5,
+                "mode": 999
+            },
+            "out": {
+                "ok": false,
+                "exception": "OutOfBoundsException",
+                "message": "Rounding mode should be 1 | 2 | 3 | 4"
+            }
+        },
+        {
+            "id": "round-half-up-usd",
+            "in": {
+                "id": "round-half-up-usd",
+                "fn": "money.round",
+                "currency": "USD",
+                "value": 1.005,
+                "mode": 1
+            },
+            "out": {
+                "ok": true,
+                "value": 1.01
+            }
+        },
+        {
+            "id": "round-half-down-usd",
+            "in": {
+                "id": "round-half-down-usd",
+                "fn": "money.round",
+                "currency": "USD",
+                "value": 1.005,
+                "mode": 2
+            },
+            "out": {
+                "ok": true,
+                "value": 1
+            }
+        },
+        {
+            "id": "round-half-even-usd",
+            "in": {
+                "id": "round-half-even-usd",
+                "fn": "money.round",
+                "currency": "USD",
+                "value": 1.005,
+                "mode": 3
+            },
+            "out": {
+                "ok": true,
+                "value": 1
+            }
+        },
+        {
+            "id": "round-half-odd-usd",
+            "in": {
+                "id": "round-half-odd-usd",
+                "fn": "money.round",
+                "currency": "USD",
+                "value": 1.005,
+                "mode": 4
+            },
+            "out": {
+                "ok": true,
+                "value": 1.01
+            }
+        },
+        {
+            "id": "round-invalid-mode",
+            "in": {
+                "id": "round-invalid-mode",
+                "fn": "money.round",
+                "currency": "USD",
+                "value": 2,
+                "mode": 5
+            },
+            "out": {
+                "ok": false,
+                "exception": "OutOfBoundsException",
+                "message": "Rounding mode should be 1 | 2 | 3 | 4"
+            }
+        },
+        {
+            "id": "allocate-100-equal-3",
+            "in": {
+                "id": "allocate-100-equal-3",
+                "fn": "money.allocate",
+                "amount": 100,
+                "currency": "USD",
+                "ratios": [
+                    1,
+                    1,
+                    1
+                ]
+            },
+            "out": {
+                "ok": true,
+                "value": [
+                    {
+                        "amount": 34,
+                        "rounded_amount": 34,
+                        "value": 0.34,
+                        "currency": "USD",
+                        "formatted": "$0.34",
+                        "render": "$0.34"
+                    },
+                    {
+                        "amount": 33,
+                        "rounded_amount": 33,
+                        "value": 0.33,
+                        "currency": "USD",
+                        "formatted": "$0.33",
+                        "render": "$0.33"
+                    },
+                    {
+                        "amount": 33,
+                        "rounded_amount": 33,
+                        "value": 0.33,
+                        "currency": "USD",
+                        "formatted": "$0.33",
+                        "render": "$0.33"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "allocate-101-equal-3",
+            "in": {
+                "id": "allocate-101-equal-3",
+                "fn": "money.allocate",
+                "amount": 101,
+                "currency": "USD",
+                "ratios": [
+                    1,
+                    1,
+                    1
+                ]
+            },
+            "out": {
+                "ok": true,
+                "value": [
+                    {
+                        "amount": 34,
+                        "rounded_amount": 34,
+                        "value": 0.34,
+                        "currency": "USD",
+                        "formatted": "$0.34",
+                        "render": "$0.34"
+                    },
+                    {
+                        "amount": 34,
+                        "rounded_amount": 34,
+                        "value": 0.34,
+                        "currency": "USD",
+                        "formatted": "$0.34",
+                        "render": "$0.34"
+                    },
+                    {
+                        "amount": 33,
+                        "rounded_amount": 33,
+                        "value": 0.33,
+                        "currency": "USD",
+                        "formatted": "$0.33",
+                        "render": "$0.33"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "allocate-5-3-7",
+            "in": {
+                "id": "allocate-5-3-7",
+                "fn": "money.allocate",
+                "amount": 5,
+                "currency": "USD",
+                "ratios": [
+                    3,
+                    7
+                ]
+            },
+            "out": {
+                "ok": true,
+                "value": [
+                    {
+                        "amount": 2,
+                        "rounded_amount": 2,
+                        "value": 0.02,
+                        "currency": "USD",
+                        "formatted": "$0.02",
+                        "render": "$0.02"
+                    },
+                    {
+                        "amount": 3,
+                        "rounded_amount": 3,
+                        "value": 0.03,
+                        "currency": "USD",
+                        "formatted": "$0.03",
+                        "render": "$0.03"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "allocate-5-7-3",
+            "in": {
+                "id": "allocate-5-7-3",
+                "fn": "money.allocate",
+                "amount": 5,
+                "currency": "USD",
+                "ratios": [
+                    7,
+                    3
+                ]
+            },
+            "out": {
+                "ok": true,
+                "value": [
+                    {
+                        "amount": 4,
+                        "rounded_amount": 4,
+                        "value": 0.04,
+                        "currency": "USD",
+                        "formatted": "$0.04",
+                        "render": "$0.04"
+                    },
+                    {
+                        "amount": 1,
+                        "rounded_amount": 1,
+                        "value": 0.01,
+                        "currency": "USD",
+                        "formatted": "$0.01",
+                        "render": "$0.01"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "allocate-negative-100",
+            "in": {
+                "id": "allocate-negative-100",
+                "fn": "money.allocate",
+                "amount": -100,
+                "currency": "USD",
+                "ratios": [
+                    1,
+                    1,
+                    1
+                ]
+            },
+            "out": {
+                "ok": true,
+                "value": [
+                    {
+                        "amount": -33,
+                        "rounded_amount": -33,
+                        "value": -0.33,
+                        "currency": "USD",
+                        "formatted": "-$0.33",
+                        "render": "-$0.33"
+                    },
+                    {
+                        "amount": -33,
+                        "rounded_amount": -33,
+                        "value": -0.33,
+                        "currency": "USD",
+                        "formatted": "-$0.33",
+                        "render": "-$0.33"
+                    },
+                    {
+                        "amount": -34,
+                        "rounded_amount": -34,
+                        "value": -0.34,
+                        "currency": "USD",
+                        "formatted": "-$0.34",
+                        "render": "-$0.34"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "allocate-fractional-100-5",
+            "in": {
+                "id": "allocate-fractional-100-5",
+                "fn": "money.allocate",
+                "amount": 100.5,
+                "currency": "USD",
+                "ratios": [
+                    1,
+                    1,
+                    1
+                ]
+            },
+            "out": {
+                "ok": true,
+                "value": [
+                    {
+                        "amount": 34,
+                        "rounded_amount": 34,
+                        "value": 0.34,
+                        "currency": "USD",
+                        "formatted": "$0.34",
+                        "render": "$0.34"
+                    },
+                    {
+                        "amount": 33.5,
+                        "rounded_amount": 33.5,
+                        "value": 0.34,
+                        "currency": "USD",
+                        "formatted": "$0.34",
+                        "render": "$0.34"
+                    },
+                    {
+                        "amount": 33,
+                        "rounded_amount": 33,
+                        "value": 0.33,
+                        "currency": "USD",
+                        "formatted": "$0.33",
+                        "render": "$0.33"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "allocate-zero-amount",
+            "in": {
+                "id": "allocate-zero-amount",
+                "fn": "money.allocate",
+                "amount": 0,
+                "currency": "USD",
+                "ratios": [
+                    1,
+                    1,
+                    1
+                ]
+            },
+            "out": {
+                "ok": true,
+                "value": [
+                    {
+                        "amount": 0,
+                        "rounded_amount": 0,
+                        "value": 0,
+                        "currency": "USD",
+                        "formatted": "$0.00",
+                        "render": "$0.00"
+                    },
+                    {
+                        "amount": 0,
+                        "rounded_amount": 0,
+                        "value": 0,
+                        "currency": "USD",
+                        "formatted": "$0.00",
+                        "render": "$0.00"
+                    },
+                    {
+                        "amount": 0,
+                        "rounded_amount": 0,
+                        "value": 0,
+                        "currency": "USD",
+                        "formatted": "$0.00",
+                        "render": "$0.00"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "allocate-with-zero-ratio",
+            "in": {
+                "id": "allocate-with-zero-ratio",
+                "fn": "money.allocate",
+                "amount": 100,
+                "currency": "USD",
+                "ratios": [
+                    0,
+                    1,
+                    1
+                ]
+            },
+            "out": {
+                "ok": true,
+                "value": [
+                    {
+                        "amount": 0,
+                        "rounded_amount": 0,
+                        "value": 0,
+                        "currency": "USD",
+                        "formatted": "$0.00",
+                        "render": "$0.00"
+                    },
+                    {
+                        "amount": 50,
+                        "rounded_amount": 50,
+                        "value": 0.5,
+                        "currency": "USD",
+                        "formatted": "$0.50",
+                        "render": "$0.50"
+                    },
+                    {
+                        "amount": 50,
+                        "rounded_amount": 50,
+                        "value": 0.5,
+                        "currency": "USD",
+                        "formatted": "$0.50",
+                        "render": "$0.50"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "allocate-empty-ratios",
+            "in": {
+                "id": "allocate-empty-ratios",
+                "fn": "money.allocate",
+                "amount": 100,
+                "currency": "USD",
+                "ratios": []
+            },
+            "out": {
+                "ok": false,
+                "exception": "InvalidArgumentException",
+                "message": "Ratios should not be empty and their sum should not be zero"
+            }
+        },
+        {
+            "id": "allocate-zero-sum-ratios",
+            "in": {
+                "id": "allocate-zero-sum-ratios",
+                "fn": "money.allocate",
+                "amount": 100,
+                "currency": "USD",
+                "ratios": [
+                    0,
+                    0
+                ]
+            },
+            "out": {
+                "ok": false,
+                "exception": "InvalidArgumentException",
+                "message": "Ratios should not be empty and their sum should not be zero"
+            }
+        },
+        {
+            "id": "allocate-canceling-ratios",
+            "in": {
+                "id": "allocate-canceling-ratios",
+                "fn": "money.allocate",
+                "amount": 100,
+                "currency": "USD",
+                "ratios": [
+                    1,
+                    -1
+                ]
+            },
+            "out": {
+                "ok": false,
+                "exception": "InvalidArgumentException",
+                "message": "Ratios should not be empty and their sum should not be zero"
+            }
+        }
+    ]
+}

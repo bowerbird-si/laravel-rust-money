@@ -23,16 +23,20 @@ listed = false                  # true once the package's listing on oss.bowerbi
 scorecard_badge = false         # true once an OpenSSF Scorecard report is published
 # twin = "goblade"       # optional, for Rust and Go packages with different names
 
-# [[readme.related]]
-# package = "oxblade-icons"
-# why = "Icon components for oxblade templates"
+[[readme.related]]
+package = "laravel-rust-format"
+why = "Number, date and currency formatting behind locale-aware money output"
+
+[[readme.related]]
+package = "oxblade"
+why = "Blade template engine for the optional money and currency directives"
 
 [ci]
 services = []                   # postgres, redis, mysql: started by `kit ci` in CI
 run_examples = []               # examples to run, not just build
 
 [ci.env]
-# TEST_DATABASE_URL = "{postgres_url}"
+PCRE2_SYS_STATIC = "1"
 
 [ci.skip]
 # step = "Why this step doesn't apply, in a sentence."

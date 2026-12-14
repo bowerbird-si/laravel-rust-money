@@ -1,0 +1,433 @@
+{
+    "schema": 1,
+    "generated_by": {
+        "generator": "conformance/php/generate.php",
+        "php": "8.5.12",
+        "icu": "76.1",
+        "packages": {
+            "akaunting/laravel-money": "6.1.0",
+            "brick/math": "1.0.0",
+            "carbonphp/carbon-doctrine-types": "3.2.1",
+            "doctrine/inflector": "2.1.1",
+            "doctrine/lexer": "3.0.3",
+            "egulias/email-validator": "4.0.5",
+            "graham-campbell/result-type": "v1.2.0",
+            "illuminate/bus": "v13.46.0",
+            "illuminate/collections": "v13.46.0",
+            "illuminate/conditionable": "v13.46.0",
+            "illuminate/config": "v13.46.0",
+            "illuminate/container": "v13.46.0",
+            "illuminate/contracts": "v13.46.0",
+            "illuminate/events": "v13.46.0",
+            "illuminate/filesystem": "v13.46.0",
+            "illuminate/macroable": "v13.46.0",
+            "illuminate/pipeline": "v13.46.0",
+            "illuminate/reflection": "v13.46.0",
+            "illuminate/support": "v13.46.0",
+            "illuminate/translation": "v13.46.0",
+            "illuminate/validation": "v13.46.0",
+            "illuminate/view": "v13.46.0",
+            "nesbot/carbon": "3.15.2",
+            "phpoption/phpoption": "1.10.0",
+            "psr/clock": "1.0.0",
+            "psr/container": "2.0.2",
+            "psr/simple-cache": "3.0.0",
+            "symfony/clock": "v8.2.0",
+            "symfony/deprecation-contracts": "v3.8.1",
+            "symfony/finder": "v8.2.1",
+            "symfony/http-foundation": "v8.2.1",
+            "symfony/mime": "v8.2.1",
+            "symfony/polyfill-ctype": "v1.37.0",
+            "symfony/polyfill-deepclone": "v1.44.1",
+            "symfony/polyfill-intl-idn": "v1.43.0",
+            "symfony/polyfill-intl-normalizer": "v1.43.0",
+            "symfony/polyfill-mbstring": "v1.44.1",
+            "symfony/polyfill-php80": "v1.43.0",
+            "symfony/polyfill-php84": "v1.43.0",
+            "symfony/polyfill-php85": "v1.44.0",
+            "symfony/polyfill-php86": "v1.44.1",
+            "symfony/polyfill-time": "v1.42.0",
+            "symfony/translation": "v8.2.1",
+            "symfony/translation-contracts": "v3.8.1",
+            "vlucas/phpdotenv": "v5.8.1",
+            "voku/portable-ascii": "2.1.1"
+        }
+    },
+    "group": "currency",
+    "cases": [
+        {
+            "id": "currency-construct-usd",
+            "in": {
+                "id": "currency-construct-usd",
+                "fn": "currency.inspect",
+                "code": "USD"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "currency": "USD",
+                    "name": "US Dollar",
+                    "code": 840,
+                    "rate": 1,
+                    "precision": 2,
+                    "subunit": 100,
+                    "symbol": "$",
+                    "symbol_first": true,
+                    "decimal_mark": ".",
+                    "thousands_separator": ",",
+                    "prefix": "$",
+                    "suffix": "",
+                    "render": "USD (US Dollar)"
+                }
+            }
+        },
+        {
+            "id": "currency-construct-lowercase-trimmed",
+            "in": {
+                "id": "currency-construct-lowercase-trimmed",
+                "fn": "currency.inspect",
+                "code": "  usd  "
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "currency": "USD",
+                    "name": "US Dollar",
+                    "code": 840,
+                    "rate": 1,
+                    "precision": 2,
+                    "subunit": 100,
+                    "symbol": "$",
+                    "symbol_first": true,
+                    "decimal_mark": ".",
+                    "thousands_separator": ",",
+                    "prefix": "$",
+                    "suffix": "",
+                    "render": "USD (US Dollar)"
+                }
+            }
+        },
+        {
+            "id": "currency-construct-cdf-suffix",
+            "in": {
+                "id": "currency-construct-cdf-suffix",
+                "fn": "currency.inspect",
+                "code": "CDF"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "currency": "CDF",
+                    "name": "Congolese Franc",
+                    "code": 976,
+                    "rate": 1,
+                    "precision": 2,
+                    "subunit": 100,
+                    "symbol": "Fr",
+                    "symbol_first": false,
+                    "decimal_mark": ".",
+                    "thousands_separator": ",",
+                    "prefix": "",
+                    "suffix": " Fr",
+                    "render": "CDF (Congolese Franc)"
+                }
+            }
+        },
+        {
+            "id": "currency-construct-jpy-zero-precision",
+            "in": {
+                "id": "currency-construct-jpy-zero-precision",
+                "fn": "currency.inspect",
+                "code": "JPY"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "currency": "JPY",
+                    "name": "Yen",
+                    "code": 392,
+                    "rate": 1,
+                    "precision": 0,
+                    "subunit": 1,
+                    "symbol": "¥",
+                    "symbol_first": true,
+                    "decimal_mark": ".",
+                    "thousands_separator": ",",
+                    "prefix": "¥",
+                    "suffix": "",
+                    "render": "JPY (Yen)"
+                }
+            }
+        },
+        {
+            "id": "currency-construct-jod-subunit-100",
+            "in": {
+                "id": "currency-construct-jod-subunit-100",
+                "fn": "currency.inspect",
+                "code": "JOD"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "currency": "JOD",
+                    "name": "Jordanian Dinar",
+                    "code": 400,
+                    "rate": 1,
+                    "precision": 3,
+                    "subunit": 100,
+                    "symbol": "د.ا",
+                    "symbol_first": true,
+                    "decimal_mark": ".",
+                    "thousands_separator": ",",
+                    "prefix": "د.ا",
+                    "suffix": "",
+                    "render": "JOD (Jordanian Dinar)"
+                }
+            }
+        },
+        {
+            "id": "currency-construct-mga-subunit-5",
+            "in": {
+                "id": "currency-construct-mga-subunit-5",
+                "fn": "currency.inspect",
+                "code": "MGA"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "currency": "MGA",
+                    "name": "Malagasy Ariary",
+                    "code": 969,
+                    "rate": 1,
+                    "precision": 2,
+                    "subunit": 5,
+                    "symbol": "Ar",
+                    "symbol_first": true,
+                    "decimal_mark": ".",
+                    "thousands_separator": ",",
+                    "prefix": "Ar",
+                    "suffix": "",
+                    "render": "MGA (Malagasy Ariary)"
+                }
+            }
+        },
+        {
+            "id": "currency-construct-unknown",
+            "in": {
+                "id": "currency-construct-unknown",
+                "fn": "currency.inspect",
+                "code": "UNKNOWN"
+            },
+            "out": {
+                "ok": false,
+                "exception": "OutOfBoundsException",
+                "message": "Invalid currency \"UNKNOWN\""
+            }
+        },
+        {
+            "id": "currency-static-factory-usd",
+            "in": {
+                "id": "currency-static-factory-usd",
+                "fn": "currency.static_factory",
+                "code": "USD"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "currency": "USD",
+                    "name": "US Dollar",
+                    "code": 840,
+                    "rate": 1,
+                    "precision": 2,
+                    "subunit": 100,
+                    "symbol": "$",
+                    "symbol_first": true,
+                    "decimal_mark": ".",
+                    "thousands_separator": ",",
+                    "prefix": "$",
+                    "suffix": "",
+                    "render": "USD (US Dollar)"
+                }
+            }
+        },
+        {
+            "id": "currency-static-factory-try",
+            "in": {
+                "id": "currency-static-factory-try",
+                "fn": "currency.static_factory",
+                "code": "TRY"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "currency": "TRY",
+                    "name": "Turkish Lira",
+                    "code": 949,
+                    "rate": 1,
+                    "precision": 2,
+                    "subunit": 100,
+                    "symbol": "₺",
+                    "symbol_first": true,
+                    "decimal_mark": ",",
+                    "thousands_separator": ".",
+                    "prefix": "₺",
+                    "suffix": "",
+                    "render": "TRY (Turkish Lira)"
+                }
+            }
+        },
+        {
+            "id": "currency-equals-same",
+            "in": {
+                "id": "currency-equals-same",
+                "fn": "currency.equals",
+                "a": "USD",
+                "b": "usd"
+            },
+            "out": {
+                "ok": true,
+                "value": true
+            }
+        },
+        {
+            "id": "currency-equals-different",
+            "in": {
+                "id": "currency-equals-different",
+                "fn": "currency.equals",
+                "a": "USD",
+                "b": "TRY"
+            },
+            "out": {
+                "ok": true,
+                "value": false
+            }
+        },
+        {
+            "id": "currency-render-usd",
+            "in": {
+                "id": "currency-render-usd",
+                "fn": "currency.render",
+                "code": "USD"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "render": "USD (US Dollar)",
+                    "to_string": "USD (US Dollar)"
+                }
+            }
+        },
+        {
+            "id": "currency-render-try",
+            "in": {
+                "id": "currency-render-try",
+                "fn": "currency.render",
+                "code": "TRY"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "render": "TRY (Turkish Lira)",
+                    "to_string": "TRY (Turkish Lira)"
+                }
+            }
+        },
+        {
+            "id": "currency-to-array-usd",
+            "in": {
+                "id": "currency-to-array-usd",
+                "fn": "currency.to_array",
+                "code": "USD"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "USD": {
+                        "name": "US Dollar",
+                        "code": 840,
+                        "rate": 1,
+                        "precision": 2,
+                        "subunit": 100,
+                        "symbol": "$",
+                        "symbol_first": true,
+                        "decimal_mark": ".",
+                        "thousands_separator": ",",
+                        "prefix": "$",
+                        "suffix": ""
+                    }
+                }
+            }
+        },
+        {
+            "id": "currency-to-array-cdf",
+            "in": {
+                "id": "currency-to-array-cdf",
+                "fn": "currency.to_array",
+                "code": "CDF"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "CDF": {
+                        "name": "Congolese Franc",
+                        "code": 976,
+                        "rate": 1,
+                        "precision": 2,
+                        "subunit": 100,
+                        "symbol": "Fr",
+                        "symbol_first": false,
+                        "decimal_mark": ".",
+                        "thousands_separator": ",",
+                        "prefix": "",
+                        "suffix": " Fr"
+                    }
+                }
+            }
+        },
+        {
+            "id": "currency-to-json-usd",
+            "in": {
+                "id": "currency-to-json-usd",
+                "fn": "currency.to_json",
+                "code": "USD"
+            },
+            "out": {
+                "ok": true,
+                "value": "{\"USD\":{\"name\":\"US Dollar\",\"code\":840,\"rate\":1,\"precision\":2,\"subunit\":100,\"symbol\":\"$\",\"symbol_first\":true,\"decimal_mark\":\".\",\"thousands_separator\":\",\",\"prefix\":\"$\",\"suffix\":\"\"}}"
+            }
+        },
+        {
+            "id": "currency-custom-registry",
+            "in": {
+                "id": "currency-custom-registry",
+                "fn": "currency.custom_registry",
+                "code": "ABC",
+                "lookup_missing": "USD"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "keys": [
+                        "ABC"
+                    ],
+                    "custom": {
+                        "currency": "ABC",
+                        "name": "Custom Currency",
+                        "code": 999,
+                        "rate": 1,
+                        "precision": 2,
+                        "subunit": 100,
+                        "symbol": "A",
+                        "symbol_first": true,
+                        "decimal_mark": ".",
+                        "thousands_separator": ",",
+                        "prefix": "A",
+                        "suffix": "",
+                        "render": "ABC (Custom Currency)"
+                    },
+                    "missing_rejected": true
+                }
+            }
+        }
+    ]
+}

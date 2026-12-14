@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "cases": [
+    { "id": "currency-construct-usd", "fn": "currency.inspect", "code": "USD" },
+    { "id": "currency-construct-lowercase-trimmed", "fn": "currency.inspect", "code": "  usd  " },
+    { "id": "currency-construct-cdf-suffix", "fn": "currency.inspect", "code": "CDF" },
+    { "id": "currency-construct-jpy-zero-precision", "fn": "currency.inspect", "code": "JPY" },
+    { "id": "currency-construct-jod-subunit-100", "fn": "currency.inspect", "code": "JOD" },
+    { "id": "currency-construct-mga-subunit-5", "fn": "currency.inspect", "code": "MGA" },
+    { "id": "currency-construct-unknown", "fn": "currency.inspect", "code": "UNKNOWN" },
+    { "id": "currency-static-factory-usd", "fn": "currency.static_factory", "code": "USD" },
+    { "id": "currency-static-factory-try", "fn": "currency.static_factory", "code": "TRY" },
+    { "id": "currency-equals-same", "fn": "currency.equals", "a": "USD", "b": "usd" },
+    { "id": "currency-equals-different", "fn": "currency.equals", "a": "USD", "b": "TRY" },
+    { "id": "currency-render-usd", "fn": "currency.render", "code": "USD" },
+    { "id": "currency-render-try", "fn": "currency.render", "code": "TRY" },
+    { "id": "currency-to-array-usd", "fn": "currency.to_array", "code": "USD" },
+    { "id": "currency-to-array-cdf", "fn": "currency.to_array", "code": "CDF" },
+    { "id": "currency-to-json-usd", "fn": "currency.to_json", "code": "USD" },
+    { "id": "currency-custom-registry", "fn": "currency.custom_registry", "code": "ABC", "lookup_missing": "USD" }
+  ]
+}

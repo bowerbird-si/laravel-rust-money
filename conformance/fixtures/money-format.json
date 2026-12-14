@@ -1,0 +1,614 @@
+{
+    "schema": 1,
+    "generated_by": {
+        "generator": "conformance/php/generate.php",
+        "php": "8.5.12",
+        "icu": "76.1",
+        "packages": {
+            "akaunting/laravel-money": "6.1.0",
+            "brick/math": "1.0.0",
+            "carbonphp/carbon-doctrine-types": "3.2.1",
+            "doctrine/inflector": "2.1.1",
+            "doctrine/lexer": "3.0.3",
+            "egulias/email-validator": "4.0.5",
+            "graham-campbell/result-type": "v1.2.0",
+            "illuminate/bus": "v13.46.0",
+            "illuminate/collections": "v13.46.0",
+            "illuminate/conditionable": "v13.46.0",
+            "illuminate/config": "v13.46.0",
+            "illuminate/container": "v13.46.0",
+            "illuminate/contracts": "v13.46.0",
+            "illuminate/events": "v13.46.0",
+            "illuminate/filesystem": "v13.46.0",
+            "illuminate/macroable": "v13.46.0",
+            "illuminate/pipeline": "v13.46.0",
+            "illuminate/reflection": "v13.46.0",
+            "illuminate/support": "v13.46.0",
+            "illuminate/translation": "v13.46.0",
+            "illuminate/validation": "v13.46.0",
+            "illuminate/view": "v13.46.0",
+            "nesbot/carbon": "3.15.2",
+            "phpoption/phpoption": "1.10.0",
+            "psr/clock": "1.0.0",
+            "psr/container": "2.0.2",
+            "psr/simple-cache": "3.0.0",
+            "symfony/clock": "v8.2.0",
+            "symfony/deprecation-contracts": "v3.8.1",
+            "symfony/finder": "v8.2.1",
+            "symfony/http-foundation": "v8.2.1",
+            "symfony/mime": "v8.2.1",
+            "symfony/polyfill-ctype": "v1.37.0",
+            "symfony/polyfill-deepclone": "v1.44.1",
+            "symfony/polyfill-intl-idn": "v1.43.0",
+            "symfony/polyfill-intl-normalizer": "v1.43.0",
+            "symfony/polyfill-mbstring": "v1.44.1",
+            "symfony/polyfill-php80": "v1.43.0",
+            "symfony/polyfill-php84": "v1.43.0",
+            "symfony/polyfill-php85": "v1.44.0",
+            "symfony/polyfill-php86": "v1.44.1",
+            "symfony/polyfill-time": "v1.42.0",
+            "symfony/translation": "v8.2.1",
+            "symfony/translation-contracts": "v3.8.1",
+            "vlucas/phpdotenv": "v5.8.1",
+            "voku/portable-ascii": "2.1.1"
+        }
+    },
+    "group": "money-format",
+    "cases": [
+        {
+            "id": "format-usd-decimal-minor",
+            "in": {
+                "id": "format-usd-decimal-minor",
+                "fn": "money.format",
+                "amount": 154848.25895,
+                "currency": "USD",
+                "convert": false
+            },
+            "out": {
+                "ok": true,
+                "value": "$1,548.48"
+            }
+        },
+        {
+            "id": "format-try-decimal-minor",
+            "in": {
+                "id": "format-try-decimal-minor",
+                "fn": "money.format",
+                "amount": 154848.25895,
+                "currency": "TRY",
+                "convert": false
+            },
+            "out": {
+                "ok": true,
+                "value": "₺1.548,48"
+            }
+        },
+        {
+            "id": "format-big-convert",
+            "in": {
+                "id": "format-big-convert",
+                "fn": "money.format",
+                "amount": 123456789.321,
+                "currency": "USD",
+                "convert": true
+            },
+            "out": {
+                "ok": true,
+                "value": "$123,456,789.32"
+            }
+        },
+        {
+            "id": "format-tiny-negative-zero",
+            "in": {
+                "id": "format-tiny-negative-zero",
+                "fn": "money.format",
+                "amount": -0.4,
+                "currency": "USD",
+                "convert": false
+            },
+            "out": {
+                "ok": true,
+                "value": "$0.00"
+            }
+        },
+        {
+            "id": "format-negative-one-cent",
+            "in": {
+                "id": "format-negative-one-cent",
+                "fn": "money.format",
+                "amount": -1,
+                "currency": "USD",
+                "convert": false
+            },
+            "out": {
+                "ok": true,
+                "value": "-$0.01"
+            }
+        },
+        {
+            "id": "format-jpy-zero-decimals",
+            "in": {
+                "id": "format-jpy-zero-decimals",
+                "fn": "money.format",
+                "amount": 1548,
+                "currency": "JPY",
+                "convert": false
+            },
+            "out": {
+                "ok": true,
+                "value": "¥1,548"
+            }
+        },
+        {
+            "id": "format-kwd-three-decimals",
+            "in": {
+                "id": "format-kwd-three-decimals",
+                "fn": "money.format",
+                "amount": 154848,
+                "currency": "KWD",
+                "convert": false
+            },
+            "out": {
+                "ok": true,
+                "value": "د.ك154.848"
+            }
+        },
+        {
+            "id": "format-cdf-suffix-pos",
+            "in": {
+                "id": "format-cdf-suffix-pos",
+                "fn": "money.format",
+                "amount": 1234,
+                "currency": "CDF",
+                "convert": false
+            },
+            "out": {
+                "ok": true,
+                "value": "12.34 Fr"
+            }
+        },
+        {
+            "id": "format-cdf-suffix-neg",
+            "in": {
+                "id": "format-cdf-suffix-neg",
+                "fn": "money.format",
+                "amount": -1234,
+                "currency": "CDF",
+                "convert": false
+            },
+            "out": {
+                "ok": true,
+                "value": "-12.34 Fr"
+            }
+        },
+        {
+            "id": "format-aud-space-thousands",
+            "in": {
+                "id": "format-aud-space-thousands",
+                "fn": "money.format",
+                "amount": 123456,
+                "currency": "AUD",
+                "convert": false
+            },
+            "out": {
+                "ok": true,
+                "value": "$1 234.56"
+            }
+        },
+        {
+            "id": "format-mga-subunit-5",
+            "in": {
+                "id": "format-mga-subunit-5",
+                "fn": "money.format",
+                "amount": 50,
+                "currency": "MGA",
+                "convert": false
+            },
+            "out": {
+                "ok": true,
+                "value": "Ar10.00"
+            }
+        },
+        {
+            "id": "format-jod-subunit-100-prec-3",
+            "in": {
+                "id": "format-jod-subunit-100-prec-3",
+                "fn": "money.format",
+                "amount": 12345,
+                "currency": "JOD",
+                "convert": false
+            },
+            "out": {
+                "ok": true,
+                "value": "د.ا123.450"
+            }
+        },
+        {
+            "id": "format-simple-1",
+            "in": {
+                "id": "format-simple-1",
+                "fn": "money.format_simple",
+                "amount": 1,
+                "currency": "USD"
+            },
+            "out": {
+                "ok": true,
+                "value": "0.01"
+            }
+        },
+        {
+            "id": "format-simple-10",
+            "in": {
+                "id": "format-simple-10",
+                "fn": "money.format_simple",
+                "amount": 10,
+                "currency": "USD"
+            },
+            "out": {
+                "ok": true,
+                "value": "0.10"
+            }
+        },
+        {
+            "id": "format-simple-100",
+            "in": {
+                "id": "format-simple-100",
+                "fn": "money.format_simple",
+                "amount": 100,
+                "currency": "USD"
+            },
+            "out": {
+                "ok": true,
+                "value": "1.00"
+            }
+        },
+        {
+            "id": "format-simple-100000",
+            "in": {
+                "id": "format-simple-100000",
+                "fn": "money.format_simple",
+                "amount": 100000,
+                "currency": "USD"
+            },
+            "out": {
+                "ok": true,
+                "value": "1,000.00"
+            }
+        },
+        {
+            "id": "format-simple-negative",
+            "in": {
+                "id": "format-simple-negative",
+                "fn": "money.format_simple",
+                "amount": -123456,
+                "currency": "EUR"
+            },
+            "out": {
+                "ok": true,
+                "value": "-1.234,56"
+            }
+        },
+        {
+            "id": "format-simple-tiny-negative",
+            "in": {
+                "id": "format-simple-tiny-negative",
+                "fn": "money.format_simple",
+                "amount": -0.4,
+                "currency": "USD"
+            },
+            "out": {
+                "ok": true,
+                "value": "0.00"
+            }
+        },
+        {
+            "id": "format-without-zeroes-whole",
+            "in": {
+                "id": "format-without-zeroes-whole",
+                "fn": "money.format_without_zeroes",
+                "amount": 100,
+                "currency": "USD",
+                "convert": true
+            },
+            "out": {
+                "ok": true,
+                "value": "$100"
+            }
+        },
+        {
+            "id": "format-without-zeroes-fraction",
+            "in": {
+                "id": "format-without-zeroes-fraction",
+                "fn": "money.format_without_zeroes",
+                "amount": 100.5,
+                "currency": "USD",
+                "convert": true
+            },
+            "out": {
+                "ok": true,
+                "value": "$100.50"
+            }
+        },
+        {
+            "id": "format-without-zeroes-tiny-negative",
+            "in": {
+                "id": "format-without-zeroes-tiny-negative",
+                "fn": "money.format_without_zeroes",
+                "amount": -0.4,
+                "currency": "USD",
+                "convert": false
+            },
+            "out": {
+                "ok": true,
+                "value": "$0"
+            }
+        },
+        {
+            "id": "format-without-zeroes-negative-one",
+            "in": {
+                "id": "format-without-zeroes-negative-one",
+                "fn": "money.format_without_zeroes",
+                "amount": -1,
+                "currency": "USD",
+                "convert": false
+            },
+            "out": {
+                "ok": true,
+                "value": "-$0.01"
+            }
+        },
+        {
+            "id": "format-without-zeroes-negative-whole",
+            "in": {
+                "id": "format-without-zeroes-negative-whole",
+                "fn": "money.format_without_zeroes",
+                "amount": -100,
+                "currency": "USD",
+                "convert": true
+            },
+            "out": {
+                "ok": true,
+                "value": "-$100"
+            }
+        },
+        {
+            "id": "format-without-zeroes-suffix",
+            "in": {
+                "id": "format-without-zeroes-suffix",
+                "fn": "money.format_without_zeroes",
+                "amount": 100,
+                "currency": "CDF",
+                "convert": true
+            },
+            "out": {
+                "ok": true,
+                "value": "100 Fr"
+            }
+        },
+        {
+            "id": "format-humans-usd-en-us",
+            "in": {
+                "id": "format-humans-usd-en-us",
+                "fn": "money.format_for_humans",
+                "amount": 154848.25895,
+                "currency": "USD",
+                "locale": "en_US"
+            },
+            "out": {
+                "ok": true,
+                "value": "$1.55K"
+            }
+        },
+        {
+            "id": "format-humans-eur-nl-nl",
+            "in": {
+                "id": "format-humans-eur-nl-nl",
+                "fn": "money.format_for_humans",
+                "amount": 154848.25895,
+                "currency": "EUR",
+                "locale": "nl_NL"
+            },
+            "out": {
+                "ok": true,
+                "value": "€1,55K"
+            }
+        },
+        {
+            "id": "format-humans-tiny-negative",
+            "in": {
+                "id": "format-humans-tiny-negative",
+                "fn": "money.format_for_humans",
+                "amount": -0.4,
+                "currency": "USD",
+                "locale": "en_US"
+            },
+            "out": {
+                "ok": true,
+                "value": "$0"
+            }
+        },
+        {
+            "id": "format-humans-negative-one",
+            "in": {
+                "id": "format-humans-negative-one",
+                "fn": "money.format_for_humans",
+                "amount": -1,
+                "currency": "USD",
+                "locale": "en_US"
+            },
+            "out": {
+                "ok": true,
+                "value": "-$0.01"
+            }
+        },
+        {
+            "id": "format-humans-millions-en-us",
+            "in": {
+                "id": "format-humans-millions-en-us",
+                "fn": "money.format_for_humans",
+                "amount": 123456700,
+                "currency": "USD",
+                "locale": "en_US"
+            },
+            "out": {
+                "ok": true,
+                "value": "$1.23M"
+            }
+        },
+        {
+            "id": "format-humans-billions-en-us",
+            "in": {
+                "id": "format-humans-billions-en-us",
+                "fn": "money.format_for_humans",
+                "amount": 123456789000,
+                "currency": "USD",
+                "locale": "en_US"
+            },
+            "out": {
+                "ok": true,
+                "value": "$1.23B"
+            }
+        },
+        {
+            "id": "format-locale-try-tr-tr",
+            "in": {
+                "id": "format-locale-try-tr-tr",
+                "fn": "money.format_locale",
+                "amount": 154848.25895,
+                "currency": "TRY",
+                "locale": "tr_TR"
+            },
+            "out": {
+                "ok": true,
+                "value": "₺1.548,48"
+            }
+        },
+        {
+            "id": "format-locale-usd-en-us",
+            "in": {
+                "id": "format-locale-usd-en-us",
+                "fn": "money.format_locale",
+                "amount": 154848.25895,
+                "currency": "USD",
+                "locale": "en_US"
+            },
+            "out": {
+                "ok": true,
+                "value": "$1,548.48"
+            }
+        },
+        {
+            "id": "format-locale-usd-en-gb",
+            "in": {
+                "id": "format-locale-usd-en-gb",
+                "fn": "money.format_locale",
+                "amount": 154848.25895,
+                "currency": "USD",
+                "locale": "en_GB"
+            },
+            "out": {
+                "ok": true,
+                "value": "US$1,548.48"
+            }
+        },
+        {
+            "id": "format-locale-eur-de-de",
+            "in": {
+                "id": "format-locale-eur-de-de",
+                "fn": "money.format_locale",
+                "amount": 154848.25895,
+                "currency": "EUR",
+                "locale": "de_DE"
+            },
+            "out": {
+                "ok": true,
+                "value": "1.548,48 €"
+            }
+        },
+        {
+            "id": "format-locale-eur-fr-fr",
+            "in": {
+                "id": "format-locale-eur-fr-fr",
+                "fn": "money.format_locale",
+                "amount": 154848.25895,
+                "currency": "EUR",
+                "locale": "fr_FR"
+            },
+            "out": {
+                "ok": true,
+                "value": "1 548,48 €"
+            }
+        },
+        {
+            "id": "format-locale-eur-nl-nl",
+            "in": {
+                "id": "format-locale-eur-nl-nl",
+                "fn": "money.format_locale",
+                "amount": 154848.25895,
+                "currency": "EUR",
+                "locale": "nl_NL"
+            },
+            "out": {
+                "ok": true,
+                "value": "€ 1.548,48"
+            }
+        },
+        {
+            "id": "format-locale-jpy-ja-jp",
+            "in": {
+                "id": "format-locale-jpy-ja-jp",
+                "fn": "money.format_locale",
+                "amount": 1548,
+                "currency": "JPY",
+                "locale": "ja_JP"
+            },
+            "out": {
+                "ok": true,
+                "value": "￥1,548"
+            }
+        },
+        {
+            "id": "format-locale-tiny-negative",
+            "in": {
+                "id": "format-locale-tiny-negative",
+                "fn": "money.format_locale",
+                "amount": -0.4,
+                "currency": "USD",
+                "locale": "en_US"
+            },
+            "out": {
+                "ok": true,
+                "value": "$0.00"
+            }
+        },
+        {
+            "id": "format-locale-negative-one",
+            "in": {
+                "id": "format-locale-negative-one",
+                "fn": "money.format_locale",
+                "amount": -1,
+                "currency": "USD",
+                "locale": "en_US"
+            },
+            "out": {
+                "ok": true,
+                "value": "-$0.01"
+            }
+        },
+        {
+            "id": "format-locale-callback-zero-digits",
+            "in": {
+                "id": "format-locale-callback-zero-digits",
+                "fn": "money.format_locale",
+                "amount": 1,
+                "currency": "USD",
+                "locale": "en_GB",
+                "max_fraction_digits": 0
+            },
+            "out": {
+                "ok": true,
+                "value": "US$0"
+            }
+        }
+    ]
+}

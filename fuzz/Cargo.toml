@@ -1,0 +1,27 @@
+[package]
+name = "laravel-rust-money-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+rust-version = "1.99"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+laravel-rust-money-core = { path = "../crates/laravel-rust-money-core" }
+
+[[bin]]
+name = "parse_money"
+path = "fuzz_targets/parse_money.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_money_cast"
+path = "fuzz_targets/decode_money_cast.rs"
+test = false
+doc = false
+bench = false
