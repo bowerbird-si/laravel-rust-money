@@ -1,7 +1,14 @@
-use std::sync::LazyLock;
+//! Cast codecs check the 4,096-byte limit at the borrowed `&str` boundary before
+//! parsing the cast JSON or amount. Streaming JSON and SQL drivers may buffer
+//! input first, up to the application's request body or column size limit.
+
+use std::{fmt, sync::LazyLock};
 
 use laravel::context::Context;
-use serde::{Deserialize, Deserializer, Serialize, Serializer};
+use serde::{
+    Deserialize, Deserializer, Serialize, Serializer,
+    de::{Error, Visitor},
+};
 use serde_json::value::RawValue;
 
 use crate::{Currency, CurrencyCastCodec, CurrencyRegistry, Money, MoneyCastCodec, MoneyConfig, MoneyError};
@@ -68,6 +75,7 @@ impl Serialize for MoneyCast {
 
 impl<'de> Deserialize<'de> for MoneyCast {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        // RawValue retains the original JSON for strict decoding, including duplicate keys.
         let json = Box::<RawValue>::deserialize(deserializer)?;
         Self::from_stored(json.get()).map_err(serde::de::Error::custom)
     }
@@ -132,8 +140,21 @@ impl Serialize for CurrencyCast {
 
 impl<'de> Deserialize<'de> for CurrencyCast {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let code = String::deserialize(deserializer)?;
-        Self::from_stored(&code).map_err(serde::de::Error::custom)
+        struct CurrencyVisitor;
+
+        impl Visitor<'_> for CurrencyVisitor {
+            type Value = CurrencyCast;
+
+            fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+                formatter.write_str("a currency code string")
+            }
+
+            fn visit_str<E: Error>(self, code: &str) -> Result<Self::Value, E> {
+                CurrencyCast::from_stored(code).map_err(E::custom)
+            }
+        }
+
+        deserializer.deserialize_str(CurrencyVisitor)
     }
 }
 

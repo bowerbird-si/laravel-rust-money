@@ -63,7 +63,7 @@ impl MoneyCastCodec {
                     serde_json::from_str(amount).map_err(|error| invalid_payload(error.to_string()))?;
                 Money::parse(&input, currency, false)
             }
-            Some(b'-' | b'0'..=b'9') => Money::new(Decimal::parse_json_number(amount)?, currency),
+            Some(b'-' | b'0'..=b'9') => Money::from_amount(Decimal::parse_json_number(amount)?, currency),
             _ => Err(invalid_payload("amount must be a number or a string")),
         }
     }

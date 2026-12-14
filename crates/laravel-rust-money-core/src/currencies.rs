@@ -1,6 +1,5 @@
-// Currency metadata from akaunting/laravel-money 6.1.0 (MIT), config/money.php.
-// ISO 4217 currency codes and numbers are maintained by the ISO 4217
-// Maintenance Agency (SIX Financial Information AG). See NOTICE.
+// The ISO 4217-based currency snapshot shipped by akaunting/laravel-money 6.1.0
+// (MIT), matching config/money.php field for field. See NOTICE.
 
 pub(crate) struct BuiltinCurrency(
     pub(crate) &'static str, // alphabetic code

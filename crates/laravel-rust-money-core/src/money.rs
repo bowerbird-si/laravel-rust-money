@@ -66,27 +66,55 @@ impl Money {
 
     /// Parses text as PHP `Money::parseAmountFromString()`, for example `"$1,234.56"`.
     ///
-    /// The currency supplies separators and the symbol. Text is limited to 128 bytes and
-    /// control characters are rejected before filtering. Like PHP, this parser skips other
-    /// printable text. Use `Decimal::from_str` when the entire input must be a plain number.
+    /// Accepts one leading ASCII sign and one currency symbol at either end.
+    /// Input is limited to 128 bytes. Controls, alternative minus signs and accounting
+    /// parentheses are rejected. Like PHP, this parser skips other printable text.
+    /// Use `Decimal::from_str` when the entire input must be a plain number.
     pub fn parse(input: &str, currency: Currency, convert: bool) -> Result<Self, MoneyError> {
         if input.len() > MAX_INPUT_LEN {
             return Err(input_too_long());
         }
         let invalid = || MoneyError::InvalidAmount { input: input.into() };
         if input.chars().any(|character| {
-            character.is_control() || matches!(character, '\u{2212}' | '\u{fe63}' | '\u{ff0d}')
+            character.is_control()
+                || matches!(
+                    character,
+                    '(' | ')' | '\u{2212}' | '\u{fe63}' | '\u{ff0d}' | '\u{2012}' | '\u{2013}' | '\u{2014}'
+                )
         }) {
             return Err(invalid());
         }
-        let without_symbol = if currency.symbol().is_empty() {
-            std::borrow::Cow::Borrowed(input)
-        } else {
-            std::borrow::Cow::Owned(input.replace(currency.symbol(), ""))
-        };
-        let mut rest = without_symbol.as_ref();
+
+        let trim = |character: char| character.is_ascii_whitespace();
+        let symbol = currency.symbol();
+        let mut rest = input.trim_matches(trim);
         let mut digits = String::with_capacity(rest.len());
+        let signed = if let Some(sign @ ('+' | '-')) = rest.chars().next() {
+            digits.push(sign);
+            rest = rest[1..].trim_start_matches(trim);
+            true
+        } else {
+            false
+        };
+        if !symbol.is_empty() {
+            if let Some(after_symbol) = rest.strip_prefix(symbol) {
+                rest = after_symbol.trim_start_matches(trim);
+                if !signed && let Some(sign @ ('+' | '-')) = rest.chars().next() {
+                    digits.push(sign);
+                    rest = &rest[1..];
+                }
+            } else if let Some(before_symbol) = rest.strip_suffix(symbol) {
+                rest = before_symbol.trim_end_matches(trim);
+            }
+            if rest.contains(symbol) {
+                return Err(invalid());
+            }
+        }
+
         while let Some(character) = rest.chars().next() {
+            if matches!(character, '+' | '-') {
+                return Err(invalid());
+            }
             if let Some(after_mark) = rest.strip_prefix(currency.decimal_mark()) {
                 digits.push('.');
                 rest = after_mark;
@@ -98,7 +126,7 @@ impl Money {
                 rest = after_separator;
                 continue;
             }
-            if character.is_ascii_digit() || matches!(character, '+' | '-') {
+            if character.is_ascii_digit() {
                 digits.push(character);
             }
             rest = &rest[character.len_utf8()..];
@@ -142,7 +170,7 @@ impl Money {
         Self::with_convert(amount, Currency::new(code)?, convert)
     }
 
-    fn from_amount(amount: Decimal, currency: Currency) -> Result<Self, MoneyError> {
+    pub(crate) fn from_amount(amount: Decimal, currency: Currency) -> Result<Self, MoneyError> {
         let precision = currency.precision();
         let rounded_amount = amount.round(precision, RoundingMode::HalfUp)?;
         let value = amount.checked_div_rounded(currency.subunit().into(), precision, RoundingMode::HalfUp)?;
@@ -335,9 +363,15 @@ impl Money {
 
     /// Allocates exact minor units using PHP `Money::allocate()` and its input-order remainder rule.
     ///
-    /// Allocating 100 across `[1, 1, 1]` yields `[34, 33, 33]`.
+    /// Allocating 100 across `[1, 1, 1]` yields `[34, 33, 33]`. Zero weights receive
+    /// zero, and negative weights are rejected.
     pub fn allocate(&self, ratios: &[Decimal]) -> Result<Vec<Self>, MoneyError> {
         validate_ratio_count(ratios.len())?;
+        if ratios.iter().any(|ratio| *ratio < Decimal::ZERO) {
+            return Err(MoneyError::InvalidAllocationRatios {
+                reason: "ratios must not be negative",
+            });
+        }
 
         let scale = Decimal::MAX_SCALE;
         let ratios: Vec<_> = ratios.iter().map(|ratio| ratio.scaled(scale)).collect();
@@ -355,10 +389,15 @@ impl Money {
         let unit = Decimal::ONE.scaled(scale);
         let mut remainder = self.amount.scaled(scale) - shares.iter().sum::<BigInt>() * &unit;
 
-        // Each ideal share lies less than one unit above its floor, so one pass suffices.
+        // Each positive-weight share lies less than one unit above its floor.
+        // Zero-weight shares are exact, so one pass over positive weights suffices.
         shares
             .into_iter()
-            .map(|share| {
+            .zip(ratios)
+            .map(|(share, ratio)| {
+                if ratio.sign() == Sign::NoSign {
+                    return Self::from_amount(Decimal::ZERO, self.currency.clone());
+                }
                 let increment = (&remainder).min(&unit).clone();
                 remainder -= &increment;
                 let share = Decimal::from_wide(share * &unit + increment, scale)?;

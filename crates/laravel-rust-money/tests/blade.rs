@@ -131,6 +131,37 @@ fn invalid_template_inputs_fail_rendering() -> oxblade::error::Result<()> {
 }
 
 #[test]
+fn directives_and_components_reject_non_scalar_and_oversized_amounts() -> oxblade::error::Result<()> {
+    use oxblade::value::{Value as BladeValue, ValueMap};
+    use serde_json::json;
+
+    let env = environment(MoneyConfig::default())?;
+    let inputs = [
+        json!({"amount": 100}),
+        json!({"$serde_json::private::Number": "100"}),
+        json!([100]),
+        json!(true),
+        Value::Null,
+        json!("1".repeat(129)),
+    ];
+    let values = inputs.iter().map(BladeValue::Json).chain([
+        BladeValue::Float(f64::NAN),
+        BladeValue::Float(f64::INFINITY),
+        BladeValue::Float(f64::NEG_INFINITY),
+    ]);
+    for value in values {
+        for template in [r#"@money(amount)"#, r#"<x-money :amount="amount" />"#] {
+            let data = ValueMap::from([("amount".into(), value.clone())]);
+            match env.render_str(template, data) {
+                Err(error) => assert_eq!(error.kind, ErrorKind::Render, "{template}: {error}"),
+                Ok(output) => panic!("{template} unexpectedly rendered as {output}"),
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
 fn custom_currency_markup_is_escaped_in_every_entry_point() -> Result<(), Box<dyn std::error::Error>> {
     let custom = Currency::from_definition("ABC", "<script>", 999, None, 2, 100, "<script>", true, ".", ",")?;
     let env = environment(

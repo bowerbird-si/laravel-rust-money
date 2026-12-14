@@ -133,8 +133,6 @@ fn allocation_conserves_exact_amounts() -> Result<(), MoneyError> {
         &["0.1", "0.2", "0.3"],
         &["2", "3", "7", "11"],
         &["0", "5", "2"],
-        &["1", "-2", "3"],
-        &["-2", "-3"],
         &["1"],
     ];
     for tenth in -150..=150 {
@@ -167,6 +165,23 @@ fn allocation_rejects_bad_counts_and_zero_totals() {
             Err(MoneyError::InvalidAllocationRatios { .. })
         ));
     }
+}
+
+#[test]
+fn allocation_skips_zero_weights_and_rejects_negative_weights() -> Result<(), MoneyError> {
+    for (amount, expected) in [(1, [0, 1, 0]), (-1, [0, 0, -1]), (100, [0, 50, 50])] {
+        let shares = Money::from_minor(amount, Currency::usd()).allocate_ints(&[0, 1, 1])?;
+        assert!(shares.iter().map(Money::amount).eq(expected.map(Decimal::from)));
+    }
+    for ratios in [[-1, 3], [1, -1], [-2, -3]] {
+        assert!(matches!(
+            Money::from_minor(100, Currency::usd()).allocate_ints(&ratios),
+            Err(MoneyError::InvalidAllocationRatios {
+                reason: "ratios must not be negative"
+            })
+        ));
+    }
+    Ok(())
 }
 
 #[test]
@@ -205,6 +220,41 @@ fn currency_table_and_definition_limits() -> Result<(), MoneyError> {
 }
 
 #[test]
+fn custom_currency_rejects_ambiguous_symbols_and_separators() {
+    for (symbol, mark, grouping) in [
+        ("-", ".", ","),
+        ("+A", ".", ","),
+        ("1", ".", ","),
+        (".", ".", ","),
+        (",", ".", ","),
+        ("A", "", ","),
+        ("A", "+", ","),
+        ("A", "1", ","),
+        ("A", "-", ","),
+        ("A", ".", "."),
+        ("A", ".", "+"),
+        ("A", ".", "-"),
+        ("A", ".", "1"),
+    ] {
+        assert!(matches!(
+            Currency::from_definition(
+                "ABC",
+                "Test currency",
+                999,
+                None,
+                2,
+                100,
+                symbol,
+                true,
+                mark,
+                grouping
+            ),
+            Err(MoneyError::InvalidCurrencyDefinition { .. })
+        ));
+    }
+}
+
+#[test]
 fn untrusted_amount_parsing_is_bounded_and_exact() -> Result<(), MoneyError> {
     for input in [
         "", "foo", "phpinfo", "1.2.3", "++1", "1-", ".1", "1.", "12\0", "12\n",
@@ -235,6 +285,64 @@ fn untrusted_amount_parsing_is_bounded_and_exact() -> Result<(), MoneyError> {
         Money::parse("123456789.321", Currency::usd(), true)?.amount(),
         decimal("12345678932.1")
     );
+    Ok(())
+}
+
+#[test]
+fn formatted_parser_requires_one_sign_and_one_symbol_in_affix_positions() -> Result<(), MoneyError> {
+    for input in [
+        "–100", "‒100", "—100", "($100)", "−100", "42(50)", "1$00", "$$100", "$100$", "-$-100", "a-100",
+    ] {
+        assert!(
+            matches!(
+                Money::parse(input, Currency::usd(), false),
+                Err(MoneyError::InvalidAmount { .. })
+            ),
+            "{input}"
+        );
+    }
+    for (input, currency, expected) in [
+        ("  -$42.50  ", Currency::usd(), "-42.5"),
+        ("$-42.50", Currency::usd(), "-42.5"),
+        ("-42.50 Fr", Currency::cdf(), "-42.5"),
+        ("42.50 Fr", Currency::cdf(), "42.5"),
+        ("$1,234.56", Currency::usd(), "1234.56"),
+        ("+50", Currency::usd(), "50"),
+        ("Bs.42.50", Currency::new("BOB")?, "42.5"),
+        ("42.50 դր.", Currency::new("AMD")?, "42.5"),
+        ("42.50 B/.", Currency::new("PAB")?, "42.5"),
+        ("S/42.50", Currency::new("PEN")?, "42.5"),
+        ("42,50 ₽", Currency::new("RUB")?, "42.5"),
+        (
+            "S/.42.50",
+            Currency::from_definition("PEN", "Sol", 604, None, 2, 100, "S/.", true, ".", ",")?,
+            "42.5",
+        ),
+        (
+            "42,50 р.",
+            Currency::from_definition("RUB", "Russian Ruble", 643, None, 2, 100, "р.", false, ",", ".")?,
+            "42.5",
+        ),
+    ] {
+        assert_eq!(
+            Money::parse(input, currency, false)?.amount(),
+            decimal(expected),
+            "{input}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn cast_round_trips_fractional_minor_amounts_copied_to_jpy() -> Result<(), MoneyError> {
+    let registry = CurrencyRegistry::default();
+    for amount in [decimal("0.5"), decimal("1.25")] {
+        let source = Money::new(amount, Currency::usd())?;
+        let copied = Money::from_money(&source, Currency::jpy(), false)?;
+        let decoded = MoneyCastCodec::decode(&MoneyCastCodec::encode(&copied)?, &registry)?;
+        assert_eq!(decoded.amount(), amount);
+        assert!(decoded.is_same_currency(&copied));
+    }
     Ok(())
 }
 
@@ -316,5 +424,29 @@ fn locale_bridge_rejects_unknown_locale_and_lost_digits() -> Result<(), MoneyErr
         Money::from_minor(-123_456, Currency::try_lira()).format_for_humans(Some("en_US"))?,
         "-₺1,23K"
     );
+    Ok(())
+}
+
+#[test]
+fn locale_bridge_rejects_formatter_digit_loss() {
+    for amount in [7_036_874_417_766_413, -7_036_874_417_766_413] {
+        assert_eq!(
+            Money::from_minor(amount, Currency::usd()).format_locale(Some("en_US")),
+            Err(MoneyError::Overflow)
+        );
+    }
+}
+
+#[test]
+fn compact_format_renders_unsigned_localized_rounded_zero() -> Result<(), MoneyError> {
+    let money = Money::from_minor(-1, Currency::usd());
+    let options = crate::HumanFormatOptions::default().with_max_fraction_digits(Some(0));
+    for (locale, expected) in [("en_US", "$0"), ("bn_BD", "$০"), ("ar_EG", "$٠")] {
+        assert_eq!(
+            money.format_for_humans_with(Some(locale), options)?,
+            expected,
+            "{locale}"
+        );
+    }
     Ok(())
 }

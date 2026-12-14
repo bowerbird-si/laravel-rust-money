@@ -32,7 +32,7 @@ Use `RoundingMode::try_from(integer)` to validate PHP numeric modes (`1..=4`); a
 - `add` / `add_with` and `subtract` / `subtract_with` compare currency codes first and return `MoneyError::CurrencyMismatch` when currencies differ.
 - `add_amount` and `subtract_amount` accept a scalar `Decimal` minor-unit delta and an explicit `RoundingMode`.
 - `multiply` / `multiply_with` and `divide` / `divide_with` scale the stored minor amount and round once at `currency.precision()`. Division by zero returns `MoneyError::DivisionByZero`.
-- `convert(target, ratio)` / `convert_with(target, ratio, mode)` multiplies by `ratio` and rounds using `target.precision()`, matching PHP `Money::convert()`.
+- `convert(target, ratio)` and `convert_with(target, ratio, mode)` take target minor units per source minor unit and round at the target currency precision. For USD to JPY at 155.5 yen per dollar, use a ratio of `1.555` yen per cent. Converting 100 cents gives 156 yen.
 
 ```rust
 use laravel_rust_money::{Currency, Decimal, Money, MoneyError, RoundingMode};
@@ -61,10 +61,10 @@ fn calculate() -> Result<(), MoneyError> {
 
 `Money::allocate(&[Decimal])` and `Money::allocate_ints(&[i64])` distribute the stored amount across a ratio list without losing a cent:
 
-1. Reject empty ratio slices, ratio slices exceeding `MAX_ALLOCATION_RATIOS` (`10_000`), or ratios whose sum is zero (`MoneyError::InvalidAllocationRatios`).
+1. Return `MoneyError::InvalidAllocationRatios` for empty slices, more than `MAX_ALLOCATION_RATIOS` (`10_000`) ratios, any negative ratio, or an all-zero list.
 2. Compute each base share with exact floor toward negative infinity: `floor(amount * ratio_i / total)`.
 3. Track the exact remainder `amount - sum(shares)`.
-4. Add `min(1, remainder)` to shares in input order (`0, 1, ...`) until the remainder reaches zero.
+4. Add up to one minor unit to each positive-weight share in input order until the remainder reaches zero. Zero-weight recipients always receive zero.
 
 Because intermediates are exact, `sum(parts) == original.amount()` holds for positive, negative, and fractional minor-unit amounts:
 

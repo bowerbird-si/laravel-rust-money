@@ -1,5 +1,5 @@
 tagline = "Rust port of akaunting/laravel-money: exact decimal money, currencies, formatting, casts and Blade helpers."
-lead = "Represents monetary amounts in exact decimal minor units with 171 ISO 4217 currencies, explicit PHP rounding modes, cent-preserving allocation, locale formatting built on laravel-rust-format, validation rules, text and database casts, and optional Oxblade directives. Verified against 174 PHP-generated fixtures."
+lead = "Represents monetary amounts in exact decimal minor units with the 171-currency ISO 4217-based snapshot from akaunting/laravel-money 6.1.0, explicit PHP rounding modes, cent-preserving allocation, locale formatting built on laravel-rust-format, validation rules, text and database casts, and optional Oxblade directives. Verified against 174 PHP-generated fixtures."
 install = "cargo add --git https://github.com/bowerbird-si/laravel-rust-money laravel-rust-money"
 
 [[feature]]
@@ -15,7 +15,7 @@ title = "Locale formatting via laravel-rust-format"
 text = "Delegates ICU currency patterns and compact human-readable output to laravel-rust-format rather than reimplementing locale tables."
 
 [[feature]]
-title = "171 ISO 4217 currencies"
+title = "171 built-in currencies"
 text = "Ships the built-in currency table including non-decimal subunits such as MGA, MRU, and JOD, plus per-application custom registries."
 
 [[feature]]

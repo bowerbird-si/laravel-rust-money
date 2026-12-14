@@ -39,7 +39,7 @@ fn display_locales() -> Result<(), MoneyError> {
 }
 ```
 
-Use `LocaleFormatOptions::with_icu(IcuData::Icu76)` if you need ICU 76.1 data instead of the default ICU 72.1 tables. Values that cannot round-trip cleanly into `laravel-rust-format`'s display number return `MoneyError::Overflow` rather than silently rounding digits away.
+Use `LocaleFormatOptions::with_icu(IcuData::Icu76)` to select ICU 76.1 data. The default uses ICU 72.1. Pass a locale per call or configure it through `MoneyManager`. The typed options cover ICU data and fraction digits. Compact formatting uses powers-of-1000 abbreviations and shows rounded zero without a sign, including with localized digits. `format_locale` returns `MoneyError::Overflow` if the formatter would display digits that differ from the rounded decimal.
 
 ## Optional Oxblade helpers and components
 
@@ -71,4 +71,4 @@ Supported template syntax:
 - `<x-money amount="1000" />`, `<x-money amount="1000" convert />`, `<x-money amount="1000" currency="GBP" convert />`.
 - `<x-currency currency="USD" />`.
 
-All directives, helpers, and components HTML-escape their rendered text so custom currency symbols containing `<`, `>`, `&`, or quotes cannot inject markup.
+The money helper and component accept finite numbers and amount strings up to 128 bytes. Maps, arrays, booleans and null produce render errors. All directives, helpers, and components HTML-escape their rendered text so custom currency symbols containing `<`, `>`, `&`, or quotes cannot inject markup.

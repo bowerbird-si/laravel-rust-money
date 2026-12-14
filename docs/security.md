@@ -14,16 +14,18 @@ For vulnerability disclosure and supported version timelines, see [SECURITY.md](
 
 - **No floating-point drift:** Exact decimal arithmetic with wide integer intermediates and checked overflow prevents penny shaving and silent wraparound.
 - **Cross-currency isolation:** `add`, `subtract`, and all comparison methods fail with `MoneyError::CurrencyMismatch` when currency codes differ.
-- **Bounded parsing and allocation:** Amount text is capped at 128 bytes (`MAX_INPUT_LEN`), cast payloads at 4096 bytes, locale identifiers at 64 bytes, and allocation ratio slices at `10_000` (`MAX_ALLOCATION_RATIOS`).
-- **No silent sign flipping:** Control characters and Unicode minus lookalikes (`−`, `﹣`, `－`) are rejected by `Money::parse` instead of being stripped into positive numbers.
-- **Strict cast schema:** `MoneyCastCodec::decode` rejects non-objects, missing fields, unknown fields, and duplicate keys.
-- **No callable execution:** Unlike PHP's dynamic callables, `Money::from_fn` accepts only a statically typed Rust closure; strings are never invoked.
-- **Escaped Blade output:** `@money`, `@currency`, `<x-money>`, and `<x-currency>` escape rendered strings via `oxblade::encode::e`.
+- **Input limits.** Amount text is capped at 128 bytes (`MAX_INPUT_LEN`), locale identifiers at 64 bytes, and allocation at 10,000 ratios (`MAX_ALLOCATION_RATIOS`).
+- **Amount signs and affixes.** `Money::parse` rejects control characters, Unicode minus and dash variants (`−`, `﹣`, `－`, `‒`, `–`, `—`), and accounting parentheses. After trimming outer ASCII whitespace, it accepts one ASCII sign at the start or immediately after a prefix currency symbol, with optional spaces. It strips at most one currency symbol at the prefix or suffix and rejects embedded or repeated signs and symbols. Custom symbols and separators cannot contain ASCII digits or signs. A custom symbol cannot duplicate a nonempty separator.
+- **Cast boundary.** The 4,096-byte limit applies at the borrowed `&str` codec boundary before JSON or amount parsing. A borrowed currency string is checked before the adapter copies it. Money casts require an object with exactly `amount` and `currency` and reject duplicate keys.
+- **Allocation.** Negative ratios return `MoneyError::InvalidAllocationRatios`. Zero-weight recipients receive zero, including during remainder distribution for negative amounts.
+- **Typed closures.** `Money::from_fn` invokes typed Rust closures. String amounts go through the parser.
+- **Blade inputs and outputs.** Money helpers and components accept finite numbers or bounded amount strings and reject maps, sequences, booleans and null. Rendered money and currency output is HTML-escaped.
 - **Fuzzed parsers:** Two `libFuzzer` targets (`parse_money` and `decode_money_cast`) with committed seed corpora exercise untrusted string and JSON parsing.
 
 ## What your application must still do
 
-- **Validate business rules on inputs:** `Money::parse` follows PHP's printable-text filtering for currency symbols and separators. When accepting plain numeric API fields, parse with `Decimal::from_str` and enforce sign and range bounds (such as rejecting negative order prices or negative payout ratios).
+- **Limit driver buffering.** Set application request-body and database column size limits. Streaming JSON and SQL drivers can buffer the payload up to those limits before handing it to the cast codec.
+- **Validate business rules on inputs:** `Money::parse` follows PHP's printable-text filtering for currency symbols and separators. When accepting plain numeric API fields, parse with `Decimal::from_str` and enforce sign and range bounds (such as rejecting negative order prices).
 - **Source and validate exchange rates:** `Money::convert` accepts any `Decimal` ratio you pass. Verify that rates are positive, fresh, and from a trusted source before converting funds.
 - **Use one currency registry per context:** Keep currency definitions consistent across services so the same code does not carry different subunits or precisions.
 - **Escape formatted text outside Blade:** `Money::format()` and `Currency::render()` return plain strings. Escape them when rendering into raw HTML, CSV, or email templates outside Oxblade.

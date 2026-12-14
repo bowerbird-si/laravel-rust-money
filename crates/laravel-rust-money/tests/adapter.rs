@@ -4,8 +4,8 @@ mod support;
 
 use laravel::validation::{Rule, Rules, ValidationError};
 use laravel_rust_money::{
-    Currency, CurrencyCast, CurrencyCode, CurrencyRegistry, CurrencyRule, MoneyCast, MoneyConfig, MoneyError,
-    MoneyManager, currency, money, parse_money,
+    Currency, CurrencyCast, CurrencyCode, CurrencyRegistry, CurrencyRule, Decimal, Money, MoneyCast,
+    MoneyConfig, MoneyError, MoneyManager, currency, money, parse_money,
 };
 use serde_json::{Value, json};
 
@@ -235,6 +235,34 @@ fn casts_round_trip_exact_json_and_reject_invalid_payloads() -> Result<(), Box<d
             "{invalid}"
         );
     }
+    for (value, currency) in [
+        (format!(r#""USD{}""#, " ".repeat(4094)), true),
+        (
+            format!(r#"{{"amount":1,"currency":"USD{}"}}"#, " ".repeat(4096)),
+            false,
+        ),
+    ] {
+        let error = if currency {
+            serde_json::from_str::<CurrencyCast>(&value).err()
+        } else {
+            serde_json::from_str::<MoneyCast>(&value).err()
+        };
+        assert!(error.is_some_and(|error| error.to_string().contains("exceeds 4096 bytes")));
+    }
+    Ok(())
+}
+
+#[test]
+fn money_cast_serde_preserves_copied_fractional_minor_amounts() -> Result<(), Box<dyn std::error::Error>> {
+    for text in ["0.5", "1.25"] {
+        let amount: Decimal = text.parse()?;
+        let source = Money::new(amount, Currency::usd())?;
+        let money = Money::from_money(&source, Currency::jpy(), false)?;
+        let serialized = serde_json::to_string(&MoneyCast::new(money))?;
+        let decoded: MoneyCast = serde_json::from_str(&serialized)?;
+        assert_eq!(decoded.as_money().amount(), amount);
+        assert_eq!(decoded.as_money().currency().currency(), "JPY");
+    }
     Ok(())
 }
 
@@ -266,6 +294,23 @@ async fn sqlite_casts_bind_and_decode_text_columns() -> laravel::Result<()> {
         .unwrap_or_else(|| panic!("inserted row missing"));
     assert_eq!(row.try_get::<MoneyCast>("money")?.to_stored()?, stored);
     assert_eq!(row.try_get::<CurrencyCast>("currency")?.to_stored(), "USD");
+    for text in ["0.5", "1.25"] {
+        let amount: Decimal = text.parse()?;
+        let source = Money::new(amount, Currency::usd())?;
+        let money = Money::from_money(&source, Currency::jpy(), false)?;
+        db.query("insert into prices values (?, 'JPY')")
+            .bind(MoneyCast::new(money))
+            .statement()
+            .await?;
+        let row = db
+            .query("select * from prices order by rowid desc limit 1")
+            .select_one()
+            .await?
+            .unwrap_or_else(|| panic!("inserted row missing"));
+        let decoded = row.try_get::<MoneyCast>("money")?;
+        assert_eq!(decoded.as_money().amount(), amount);
+        assert_eq!(decoded.as_money().currency().currency(), "JPY");
+    }
     Ok(())
 }
 

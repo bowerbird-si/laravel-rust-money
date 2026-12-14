@@ -37,7 +37,6 @@ SOFTWARE.
 ISO 4217 Currency Codes
 https://www.six-group.com/en/products-services/financial-information/data-standards.html
 
-Currency alphabetic codes, numeric codes, and minor-unit definitions follow the
-ISO 4217 Maintenance Agency (SIX Financial Information AG) currency code lists
-together with the formatting metadata distributed under the MIT License in
-akaunting/laravel-money 6.1.0.
+The 171 built-in definitions reproduce the ISO 4217-based currency snapshot
+shipped by akaunting/laravel-money 6.1.0. Codes, subunits and formatting metadata
+match that release's config/money.php field for field.

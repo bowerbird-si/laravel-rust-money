@@ -90,7 +90,7 @@ tests = [
 
 [[ability]]
 id = "currency.static_factories"
-upstream = "Currency::USD(), Currency::EUR(), Currency::TRY(), etc. static factory constructors"
+upstream = "Named factories for selected built-in ISO currency codes, such as Currency::USD(). Use Currency::new for other built-in codes and CurrencyRegistry::get for custom codes."
 status = "covered"
 core = true
 tests = [
@@ -159,10 +159,10 @@ tests = [
 
 [[ability]]
 id = "currency.macroable"
-upstream = "Currency::macro() dynamic static macros (Illuminate Macroable)"
+upstream = "Currency::macro() static and instance macros and Currency::mixin() (Illuminate Macroable)"
 status = "diverged"
 core = false
-reason = "Rust uses extension traits instead of runtime static method registration."
+reason = "Rust extension traits provide compile-time methods without runtime registration."
 
 # ---------------------------------------------------------------------------
 # Money construction, inspection, and locale (src/Money.php)
@@ -198,7 +198,7 @@ tests = [
 
 [[ability]]
 id = "money.construct_closure"
-upstream = "new Money(Closure $amount, Currency $currency, bool $convert = false) invoking closures only"
+upstream = "Money::from_fn covers typed closures returning numeric or Decimal amounts. Pass string or Money results to Money::parse or Money::from_money."
 status = "covered"
 core = false
 tests = [
@@ -208,7 +208,7 @@ tests = [
 
 [[ability]]
 id = "money.static_factories"
-upstream = "Money::USD($amount, $convert = false), Money::EUR(...), etc. static constructors"
+upstream = "Named factories for selected built-in ISO currency codes, such as Money::USD($amount, $convert). Use Money::of for other built-in codes and MoneyManager::money for custom codes."
 status = "covered"
 core = true
 tests = [
@@ -219,7 +219,7 @@ tests = [
 
 [[ability]]
 id = "money.locale"
-upstream = "Money::getLocale() (default 'en_GB') and Money::setLocale(?string) hyphen-to-underscore normalization"
+upstream = "Money locale normalization, including hyphen-to-underscore conversion and the en_GB fallback."
 status = "covered"
 core = true
 tests = [
@@ -228,6 +228,13 @@ tests = [
   "conformance/fixtures/money-construct.json#money-locale-hyphen-normalized",
   "conformance/fixtures/money-construct.json#money-locale-empty-fallback",
 ]
+
+[[ability]]
+id = "money.locale_global_state"
+upstream = "Money::setLocale() and Money::getLocale() share mutable locale state across the process."
+status = "diverged"
+core = false
+reason = "Per-call locale selection and application-scoped MoneyConfig or MoneyManager keep locale choices independent."
 
 [[ability]]
 id = "money.getters"
@@ -276,10 +283,10 @@ reason = "Money is an immutable value type in Rust; ownership and bindings repla
 
 [[ability]]
 id = "money.macroable"
-upstream = "Money::macro() dynamic static macros (Illuminate Macroable)"
+upstream = "Money::macro() static and instance macros and Money::mixin() (Illuminate Macroable)"
 status = "diverged"
 core = false
-reason = "Rust uses extension traits instead of runtime static method registration."
+reason = "Rust extension traits provide compile-time methods without runtime registration."
 
 # ---------------------------------------------------------------------------
 # Money arithmetic, rounding, conversion, and allocation (src/Money.php)
@@ -368,7 +375,7 @@ tests = [
 
 [[ability]]
 id = "money.allocate"
-upstream = "Money::allocate(array $ratios) exact cent-preserving allocation"
+upstream = "Money::allocate(array $ratios) for nonnegative weights, including zero total rejection and input-order remainder distribution"
 status = "covered"
 core = true
 tests = [
@@ -382,11 +389,20 @@ tests = [
   "conformance/fixtures/money-arithmetic.json#allocate-empty-ratios",
   "conformance/fixtures/money-arithmetic.json#allocate-zero-sum-ratios",
   "conformance/fixtures/money-arithmetic.json#allocate-canceling-ratios",
+  "conformance/fixtures/money-arithmetic.json#allocate-with-zero-ratio",
+  "crates/laravel-rust-money-core/src/tests.rs::allocation_skips_zero_weights_and_rejects_negative_weights",
 ]
 
 # ---------------------------------------------------------------------------
 # Money formatting and serialization (src/Money.php)
 # ---------------------------------------------------------------------------
+
+[[ability]]
+id = "money.allocate_edge_policies"
+upstream = "Money::allocate() can pay a zero-weight recipient and accepts mixed-sign ratios with a nonzero sum."
+status = "diverged"
+core = false
+reason = "Zero-weight recipients always receive zero and negative ratios are rejected to prevent unintended payouts."
 
 [[ability]]
 id = "money.format"
@@ -431,7 +447,7 @@ tests = [
 
 [[ability]]
 id = "money.format_for_humans"
-upstream = "Money::formatForHumans(?string $locale = null, ?Closure $callback = null)"
+upstream = "Money::formatForHumans() for supported compact output with explicit locale selection"
 status = "covered"
 core = true
 tests = [
@@ -445,7 +461,7 @@ tests = [
 
 [[ability]]
 id = "money.format_locale"
-upstream = "Money::formatLocale(?string $locale = null, ?Closure $callback = null)"
+upstream = "Money::formatLocale() with explicit locale selection and configurable maximum fraction digits"
 status = "covered"
 core = true
 tests = [
@@ -461,8 +477,15 @@ tests = [
 ]
 
 [[ability]]
+id = "money.format_callbacks"
+upstream = "Money::formatLocale() and Money::formatForHumans() accept arbitrary \\NumberFormatter callbacks. Compact output uses localized ICU units and may display -$0 at zero fraction digits."
+status = "diverged"
+core = false
+reason = "Typed LocaleFormatOptions and HumanFormatOptions use laravel-rust-format, with powers-of-1000 abbreviations and unsigned rounded zero."
+
+[[ability]]
 id = "money.serialization"
-upstream = "Money::toArray(), toJson(), jsonSerialize(), render(), and __toString()"
+upstream = "Money::toArray(), default toJson(), jsonSerialize(), render(), and __toString()"
 status = "covered"
 core = true
 tests = [
@@ -476,8 +499,15 @@ tests = [
 # ---------------------------------------------------------------------------
 
 [[ability]]
+id = "money.serialization_options"
+upstream = "Money::toJson($options) takes a bitmask of PHP JSON encoding flags."
+status = "diverged"
+core = false
+reason = "Callers select JSON encoding behavior with serde and serde_json serializers."
+
+[[ability]]
 id = "cast.money"
-upstream = "Akaunting\\Money\\Casts\\MoneyCast and Money::castUsing()"
+upstream = "Akaunting\\Money\\Casts\\MoneyCast payload encoding and decoding"
 status = "covered"
 core = true
 tests = [
@@ -489,7 +519,7 @@ tests = [
 
 [[ability]]
 id = "cast.currency"
-upstream = "Akaunting\\Money\\Casts\\CurrencyCast and Currency::castUsing()"
+upstream = "Akaunting\\Money\\Casts\\CurrencyCast code encoding and decoding"
 status = "covered"
 core = true
 tests = [
@@ -498,6 +528,13 @@ tests = [
   "conformance/fixtures/laravel-integration.json#cast-currency-get-lowercase",
   "conformance/fixtures/laravel-integration.json#cast-currency-set-valid",
 ]
+
+[[ability]]
+id = "cast.eloquent_discovery"
+upstream = "Eloquent discovers custom casts via Money::castUsing() and Currency::castUsing()."
+status = "diverged"
+core = false
+reason = "Rust model fields select MoneyCast and CurrencyCast wrappers explicitly."
 
 [[ability]]
 id = "validation.currency_rule"
@@ -514,7 +551,7 @@ tests = [
 
 [[ability]]
 id = "validation.currency_code_rule"
-upstream = "Validator::extend('currency_code', ...) case-sensitive currency validation"
+upstream = "Case-sensitive currency validation equivalent to the PHP currency_code rule"
 status = "covered"
 core = true
 tests = [
@@ -552,7 +589,7 @@ tests = [
 
 [[ability]]
 id = "provider.register_and_boot"
-upstream = "Akaunting\\Money\\Provider config merge, default locale, currencies, rules, and Blade registration"
+upstream = "Akaunting\\Money\\Provider config merge, default locale, currencies, and Blade registration"
 status = "covered"
 core = true
 tests = [
@@ -564,6 +601,13 @@ tests = [
   "conformance/fixtures/config-defaults.json#config-default-convert",
   "conformance/fixtures/config-defaults.json#config-currencies-count",
 ]
+
+[[ability]]
+id = "provider.validation_registration"
+upstream = "The PHP provider registers the 'currency_code' string rule and resolves validation messages via trans()."
+status = "diverged"
+core = false
+reason = "Applications use the typed CurrencyRule and CurrencyCode rules and can supply their own message templates."
 
 [[ability]]
 id = "provider.publish_config"

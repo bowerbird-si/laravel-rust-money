@@ -74,7 +74,7 @@ let _builder = Application::configure().with_providers(|providers| {
 });
 ```
 
-On boot, `MoneyServiceProvider` loads `MoneyConfig` from `MONEY_DEFAULTS_CURRENCY`, `MONEY_DEFAULTS_CONVERT`, and `MONEY_LOCALE`, validates the configured currency and locale, registers `MoneyManager` as a singleton, and attaches Oxblade helpers when the `oxblade` feature is enabled.
+On boot, `MoneyServiceProvider` loads `MoneyConfig` from `MONEY_DEFAULTS_CURRENCY`, `MONEY_DEFAULTS_CONVERT`, and `MONEY_LOCALE`, validates the configured currency and locale, and registers `MoneyManager` as a singleton. For Blade templates, enable the `oxblade` Cargo feature and register `oxblade_laravel::BladeServiceProvider` alongside `MoneyServiceProvider`.
 
 ## Next
 

@@ -12,9 +12,9 @@ Diagnose every `MoneyError` variant, common Laravel for Rust setup issues, and r
 | `MoneyError::CurrencyMismatch { left, right }` | Calling `add`, `subtract`, or any comparison method on two `Money` values with different currency codes | Convert one value first with `convert(target_currency, rate)` |
 | `MoneyError::DivisionByZero` | Passing `0` to `Money::divide` or `divide_with` | Guard zero divisors before dividing |
 | `MoneyError::InvalidRoundingMode { mode }` | Calling `RoundingMode::try_from(n)` with an integer outside `1..=4` | Pass `RoundingMode::HalfUp`, `HalfDown`, `HalfEven`, or `HalfOdd` directly |
-| `MoneyError::InvalidAllocationRatios { reason }` | Empty ratio slice, sum equal to zero, or more than `10_000` recipients | Ensure at least one ratio and a non-zero total |
+| `MoneyError::InvalidAllocationRatios { reason }` | Empty or all-zero ratio slice, a negative ratio, or more than `10_000` ratios | Supply nonnegative ratios with at least one positive weight |
 | `MoneyError::Overflow` | Exact arithmetic exceeded `i128` / scale bounds, or a value cannot round-trip into `laravel-rust-format` without losing digits | Keep amounts within 128-bit decimal bounds; use `format()` or `format_simple()` for values beyond 53-bit float precision |
-| `MoneyError::UnsupportedLocale { locale }` | Locale identifier is empty/over 64 bytes, contains control characters, or is not in `laravel-rust-format`'s ICU table | Use a valid locale code such as `"en_GB"`, `"en_US"`, `"de_DE"`, `"fr_FR"`, or `"nl_NL"` |
+| `MoneyError::UnsupportedLocale { locale }` | Locale identifier exceeds 64 bytes, contains control characters, or is absent from the formatter’s ICU tables | Use a valid locale code such as `"en_GB"`, `"en_US"`, `"de_DE"`, `"fr_FR"`, or `"nl_NL"` |
 | `MoneyError::InvalidCastPayload { reason }` | Cast JSON is not an object, exceeds 4096 bytes, has unknown/duplicate keys, or has an invalid `amount` or `currency` | Store values produced by `MoneyCast::to_stored()` (`{"amount":1200,"currency":"USD"}`) |
 | `MoneyError::Format { message }` | Locale formatter could not format the currency code | Check that the currency uses a valid 3-letter ASCII alphabetic code when calling `format_locale()` |
 
@@ -23,7 +23,7 @@ Diagnose every `MoneyError` variant, common Laravel for Rust setup issues, and r
 ### Application fails to boot after adding `MoneyServiceProvider`
 
 - **Cause:** `MoneyServiceProvider::boot()` validates `MONEY_DEFAULTS_CURRENCY` and `MONEY_LOCALE` (or `APP_LOCALE`).
-- **Fix:** Ensure `MONEY_DEFAULTS_CURRENCY` exists in the configured `CurrencyRegistry` and `MONEY_LOCALE` is a supported ICU locale.
+- **Fix:** Ensure `MONEY_DEFAULTS_CURRENCY` exists in the configured `CurrencyRegistry` and `MONEY_LOCALE` is a supported ICU locale. An empty locale string falls back to `en_GB`.
 
 ### `CurrencyCode` rejects `"usd"` while `CurrencyRule` accepts it
 
@@ -43,7 +43,7 @@ Diagnose every `MoneyError` variant, common Laravel for Rust setup issues, and r
 ## FAQ
 
 **Does `Money` ever use `f64` for arithmetic?**
-No. Storage, parsing, addition, subtraction, multiplication, division, conversion, allocation, `format()`, `format_simple()`, `format_without_zeroes()`, and JSON casts all use exact signed decimal integers. Only the display bridge into `laravel-rust-format` (`format_locale`, `format_for_humans`) converts the already-rounded display value, and it returns `MoneyError::Overflow` if any digit would be lost.
+No. Storage, parsing, addition, subtraction, multiplication, division, conversion, allocation, `format()`, `format_simple()`, `format_without_zeroes()`, and JSON casts all use exact signed decimal integers. Locale and compact display bridge into `laravel-rust-format` through a floating-point representation. Both reject values that fail the numeric round trip. `format_locale` also rejects values whose formatter digits differ from the exact decimal.
 
 **Why does `allocate_ints(&[1, 1, 1])` on `-100` return `[-33, -33, -34]`?**
 Each base share uses mathematical floor toward negative infinity (`floor(-33.333...) = -34`), leaving a positive remainder of `+2` that is distributed `+1` each to the first two slots, matching PHP `akaunting/laravel-money` 6.1.0 and keeping the exact sum `-100`.

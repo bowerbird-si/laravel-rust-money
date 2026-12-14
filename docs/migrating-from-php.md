@@ -6,7 +6,7 @@ Map `akaunting/laravel-money` 6.1.0 classes, helpers, config keys, casts, valida
 
 | PHP (`akaunting/laravel-money` 6.1.0) | Rust (`laravel-rust-money`) | Notes |
 | --- | --- | --- |
-| `new Currency('USD')` / `Currency::USD()` | `Currency::new("USD")?` / `Currency::usd()` | Case-insensitive, trimmed lookup in the 171-currency ISO 4217 table |
+| `new Currency('USD')` / `Currency::USD()` | `Currency::new("USD")?` / `Currency::usd()` | Case-insensitive, trimmed lookup in the built-in currency snapshot |
 | `Currency::setCurrencies($map)` | `MoneyConfig::currencies(registry)` / `CurrencyRegistry` | Scoped per config or manager instead of global static state |
 | `new Money(100, Currency::USD())` | `Money::from_minor(100, Currency::usd())` | Exact `Decimal` minor units |
 | `new Money(100, Currency::USD(), true)` | `Money::from_major(100, Currency::usd())?` | Multiplies by `currency.subunit()` |
@@ -60,18 +60,25 @@ fn run() -> Result<(), MoneyError> {
 
 ## Deliberate differences from PHP
 
-Four rows in [`parity.toml`](../parity.toml) are marked `diverged`:
+The coverage matrix records ten deliberate differences. [Parity matrix](../parity.toml)
 
-1. **`money.mutability` (`mutable()`, `immutable()`, `isMutable()`, `isImmutable()`):** `Money` is always an immutable value type in Rust. Rebind a variable (`let total = total.add(&tax)?;`) instead of toggling a runtime flag.
-2. **`money.macroable` and `currency.macroable` (`Macroable`):** Rust uses extension traits instead of runtime static macros.
-3. **`provider.publish_config` (`vendor:publish --tag money`):** Laravel for Rust reads typed `MoneyConfig` from `MONEY_DEFAULTS_CURRENCY`, `MONEY_DEFAULTS_CONVERT`, `MONEY_LOCALE`, and Rust application code rather than publishing a PHP config file.
+1. **Mutability.** `Money` is immutable. Rebind a variable with `let total = total.add(&tax)?;`.
+2. **Macros and mixins.** Use extension traits for methods added by static macros, instance macros or `mixin()`.
+3. **Configuration.** Set `MONEY_DEFAULTS_CURRENCY`, `MONEY_DEFAULTS_CONVERT`, and `MONEY_LOCALE`, or supply a typed `MoneyConfig` in your application.
+4. **Locale state.** Pass the locale per call or set an application default through `MoneyConfig` and `MoneyManager`.
+5. **Allocation.** Use nonnegative weights with at least one positive weight. A zero-weight recipient receives zero.
+6. **JSON encoding.** Choose encoding with `serde` and `serde_json` serializers in place of `toJson($options)` bitmask flags.
+7. **Eloquent cast discovery.** Declare `MoneyCast` and `CurrencyCast` as Rust model field types.
+8. **Validation registration.** Add `CurrencyRule` or `CurrencyCode` to the field's rules. Pass translated messages through `.with_message(...)` or `.message(...)`.
 
-Additional safety and formatter differences:
+For custom currencies, use `CurrencyRegistry::get` or `MoneyManager::money`. Use `Money::from_fn` for closures returning numeric or `Decimal` amounts. Pass a closure's string or money result to `Money::parse` or `Money::from_money`.
 
-- **Exact decimal math instead of `float`:** All arithmetic is checked exact `Decimal` math; overflow returns `MoneyError::Overflow`.
-- **Locale options instead of `\NumberFormatter` closures:** `format_locale_with` and `format_for_humans_with` accept typed option structs (`LocaleFormatOptions`, `HumanFormatOptions`) backed by `laravel-rust-format`.
-- **`format_for_humans` compact suffixes:** Built on `laravel-rust-format`'s powers-of-1000 abbreviation rules (`K`, `M`, `B`, `T`, `Q`) rather than ICU's localized compact-short words (for example Dutch `mln.` or East Asian myriad groupings).
-- **Unicode minus rejection:** `Money::parse` and `MoneyCastCodec::decode` reject Unicode minus variants (`−`, `﹣`, `－`) instead of stripping them into positive amounts.
+### Input and display behavior
+
+- **Exact decimal math.** Arithmetic uses checked `Decimal` values and returns `MoneyError::Overflow` when a result cannot be represented.
+- **Locale options.** `format_locale_with` and `format_for_humans_with` accept typed option structs (`LocaleFormatOptions`, `HumanFormatOptions`) backed by `laravel-rust-format`.
+- **`format_for_humans` compact suffixes:** Built on `laravel-rust-format`'s powers-of-1000 abbreviations (`K`, `M`, `B`, `T`, `Q`). Replace expectations for localized ICU compact units and signed rounded zero. A negative amount rounded to zero displays without a minus sign.
+- **Amount signs.** The text parser and string-valued casts accept one leading ASCII sign, including after a prefix currency symbol. Unicode minus and dash variants, accounting parentheses, and embedded or repeated signs and symbols are rejected.
 - **Strict cast JSON:** `MoneyCast` rejects payloads over 4096 bytes, unknown keys, and duplicate fields.
 - **Escaped Blade output:** `@money`, `@currency`, `<x-money>`, and `<x-currency>` always HTML-escape rendered output.
 

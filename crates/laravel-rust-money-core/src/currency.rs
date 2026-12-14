@@ -72,18 +72,23 @@ impl Currency {
         if numeric_code > 999 || subunit == 0 || precision > Decimal::MAX_SCALE || rate <= Decimal::ZERO {
             return Err(invalid("invalid numeric code, subunit, precision or rate"));
         }
-        if symbol.len() > 32 || symbol.chars().any(char::is_control) {
-            return Err(invalid("expected a symbol of at most 32 bytes without controls"));
-        }
-        let valid_separator = |separator: &str| {
-            separator.len() <= 32
-                && !separator.chars().any(|character| {
+        let valid_affix = |text: &str| {
+            text.len() <= 32
+                && !text.chars().any(|character| {
                     character.is_ascii_digit() || character.is_control() || matches!(character, '+' | '-')
                 })
         };
+        if !valid_affix(symbol)
+            || symbol == decimal_mark
+            || (!thousands_separator.is_empty() && symbol == thousands_separator)
+        {
+            return Err(invalid(
+                "expected a symbol of at most 32 bytes distinct from separators and without controls, digits or signs",
+            ));
+        }
         if decimal_mark.is_empty()
-            || !valid_separator(decimal_mark)
-            || !valid_separator(thousands_separator)
+            || !valid_affix(decimal_mark)
+            || !valid_affix(thousands_separator)
             || (!thousands_separator.is_empty()
                 && (decimal_mark.contains(thousands_separator) || thousands_separator.contains(decimal_mark)))
         {

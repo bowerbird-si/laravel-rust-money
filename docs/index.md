@@ -1,6 +1,6 @@
 # laravel-rust-money
 
-Rust port of `akaunting/laravel-money` 6.1.0 for Laravel for Rust: exact decimal money value objects, 171 ISO 4217 currencies, allocation, locale formatting, casts, validation rules, and optional Oxblade helpers.
+Exact decimal money, allocation, formatting, casts, validation and Blade helpers for Laravel for Rust. The 171 currencies match the ISO 4217-based snapshot shipped by `akaunting/laravel-money` 6.1.0.
 
 Community package, not affiliated with Laravel.
 

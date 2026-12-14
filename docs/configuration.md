@@ -16,7 +16,7 @@ Configure default currency, unit conversion, locale, custom currencies, model ca
 
 ## Custom currencies and ISO 4217 subunits
 
-`CurrencyRegistry::default()` ships all 171 currency definitions from ISO 4217 and `akaunting/laravel-money` 6.1.0, including currencies whose subunit is not `10^precision`:
+`CurrencyRegistry::default()` reproduces the 171-currency ISO 4217-based snapshot shipped by `akaunting/laravel-money` 6.1.0. The definitions match field for field, including these subunits.
 
 | Code | Precision | Subunit | Example (`50` minor units) |
 | --- | --- | --- | --- |
@@ -40,11 +40,11 @@ fn custom_config() -> Result<MoneyConfig, MoneyError> {
 }
 ```
 
-Custom definitions require a non-empty alphabetic code, `subunit >= 1`, `precision <= 18`, and printable symbols/separators with no control characters.
+Custom definitions require a three-letter ASCII code, `subunit >= 1`, and `precision <= 18`. Symbols and separators cannot contain controls, ASCII digits, or ASCII signs. The decimal mark must be nonempty. The decimal mark and a nonempty grouping separator must be distinct, and neither can contain the other. The symbol must differ from both separators when they are nonempty. Use `CurrencyRegistry::get` and `MoneyManager::money` for custom codes.
 
 ## Model casts (`MoneyCast` and `CurrencyCast`)
 
-`MoneyCast` and `CurrencyCast` wrap `Money` and `Currency` for JSON serialization, text storage, and database columns:
+Declare `MoneyCast` and `CurrencyCast` on model fields for JSON serialization, text storage, and database columns. These types replace Eloquent cast discovery.
 
 - `MoneyCast::to_stored` writes exact JSON matching PHP's `MoneyCast::set()`: `{"amount":1200,"currency":"USD"}`.
 - `MoneyCast::from_stored` / `from_stored_with` requires a JSON object with exactly `amount` (integer, decimal number, or string) and `currency` (string), capped at 4096 bytes.
@@ -61,4 +61,4 @@ PHP's `akaunting/laravel-money` ships two validation rules with different case-s
 | `CurrencyRule` | `Akaunting\Money\Rules\CurrencyRule` | Case-insensitive (`"usd"` passes) | `money.invalid-currency` |
 | `CurrencyCode` | `currency_code` validator extension | Case-sensitive (`"usd"` fails, `"USD"` passes) | `validation.custom.invalid_currency` |
 
-Both rules reject non-string inputs (integers, booleans, arrays) and read from the registered `MoneyManager`'s currency registry, or from an explicit registry via `with_registry(...)`. Override the failure message with `.with_message(...)` or `.message(...)`.
+Both rules reject non-string inputs (integers, booleans, arrays) and read from the registered `MoneyManager`'s currency registry, or from an explicit registry via `with_registry(...)`. Add these as typed rules on the field. To supply a localized message, resolve it in your application and pass it to `.with_message(...)` or `.message(...)`.

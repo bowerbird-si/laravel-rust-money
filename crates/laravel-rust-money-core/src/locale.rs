@@ -1,6 +1,6 @@
 use laravel_rust_format_core::{
     PhpNumber,
-    number::{IcuData, Locale, Precision},
+    number::{IcuData, Locale, Precision, format_with},
 };
 
 use crate::{Decimal, Money, MoneyError};
@@ -90,7 +90,12 @@ impl Money {
         let digits = minimum
             .min(usize::from(max_digits))
             .max(usize::from(value.scale()));
-        format(php_number(value)?, Some(digits as i64))
+        let digits = digits as u8;
+        let binary = php_number(value)?;
+        if format_with(binary, Precision::Exact(i64::from(digits))) != value.format_fixed(digits, ".", ",")? {
+            return Err(MoneyError::Overflow);
+        }
+        format(binary, Some(i64::from(digits)))
     }
 
     /// Formats an abbreviated value as in PHP `Money::formatForHumans()`, for example `"$1.55K"`.
@@ -106,7 +111,15 @@ impl Money {
     ) -> Result<String, MoneyError> {
         let locale = lookup(locale, options.icu)?;
         let digits = options.max_fraction_digits.unwrap_or(self.currency().precision());
-        let formatted = locale.abbreviate(php_number(self.value())?, 0, Some(i64::from(digits)));
+        let value = self.value();
+        let precision = Precision::Max(i64::from(digits));
+        let formatted = if value < Decimal::ZERO
+            && value.round(digits.min(Decimal::MAX_SCALE), crate::RoundingMode::HalfEven)? == Decimal::ZERO
+        {
+            locale.format(0, Some(precision))
+        } else {
+            locale.abbreviate(php_number(value)?, 0, Some(i64::from(digits)))
+        };
         let formatted = apply_currency_separators(&locale, &formatted, self);
         Ok(self.decorate(&formatted))
     }
