@@ -58,10 +58,12 @@ Every ability is listed in [`parity.toml`](https://github.com/bowerbird-si/larav
 
 ## Differences from PHP
 
-The core uses immutable values and checks arithmetic overflow. Input parsers and allocation impose size limits, and the cast codec requires a JSON object with exactly two fields. Locale display uses the formatter's supported ICU locale tables and rejects values that would lose digits at the display boundary.
+The core uses immutable values and checks arithmetic overflow. Input parsers and allocation impose size limits, `Money::parse` rejects Unicode minus variants (`−`, `﹣`, `－`) rather than stripping them into positive amounts, and the cast codec requires a JSON object with exactly two fields.
+
+Locale display builds on [`laravel-rust-format`](https://oss.bowerbird.si/format/) using typed options (`LocaleFormatOptions`, `HumanFormatOptions`) instead of PHP `\NumberFormatter` closures, and rejects values that would lose digits at the display boundary. `format_for_humans` uses `laravel-rust-format`'s powers-of-1000 abbreviations (`K`, `M`, `B`, `T`, `Q`) rather than ICU's localized compact-short words.
 
 Extension traits provide the methods that PHP applications add through `Macroable`. The provider reads typed settings
-from environment variables and application code. Both Blade directives escape formatted output.
+from environment variables and application code instead of publishing a PHP config file. Both Blade directives and components escape formatted output.
 
 ## Installation and configuration
 
@@ -97,7 +99,7 @@ See the [guide](https://github.com/bowerbird-si/laravel-rust-money/blob/main/doc
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-33 tests · 174 PHP fixtures · 2 fuzz targets (counted by `kit readme`)
+39 tests · 174 PHP fixtures · 2 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->
@@ -117,7 +119,7 @@ sure, open an issue first.
 
 ## Credits
 
-Based on [akaunting/laravel-money](https://github.com/akaunting/laravel-money). Its licence notice is in [NOTICE](NOTICE).
+Based on [akaunting/laravel-money](https://github.com/akaunting/laravel-money) (MIT) with currency definitions following the [ISO 4217 Maintenance Agency](https://www.six-group.com/en/products-services/financial-information/data-standards.html) currency code lists. Locale formatting is powered by [laravel-rust-format](https://github.com/bowerbird-si/laravel-rust-format). Licence notices are in [NOTICE](NOTICE).
 
 ## Status and licence
 

@@ -1,0 +1,29 @@
+# Security
+
+Review the trust boundaries, arithmetic and input controls enforced by `laravel-rust-money`, and what applications must still validate themselves.
+
+For vulnerability disclosure and supported version timelines, see [SECURITY.md](../SECURITY.md). For the full threat analysis, see [design/threat-model.md](../design/threat-model.md).
+
+## Trust boundaries
+
+- **Untrusted inputs:** User-supplied amounts (`Money::parse`, `Decimal::from_str`), currency codes (`Currency::new`, `CurrencyRule`, `CurrencyCode`), serialized cast payloads (`MoneyCast`, `CurrencyCast`), allocation ratios, and locale tags.
+- **Application-controlled inputs:** `MoneyConfig`, `CurrencyRegistry` definitions, exchange rates passed to `Money::convert`, and how formatted text is embedded in non-Blade outputs.
+- **No network or disk I/O:** Neither crate opens files, makes HTTP calls, or stores mutable global currency or locale state. Both crates enforce `#![forbid(unsafe_code)]`.
+
+## What the package enforces
+
+- **No floating-point drift:** Exact decimal arithmetic with wide integer intermediates and checked overflow prevents penny shaving and silent wraparound.
+- **Cross-currency isolation:** `add`, `subtract`, and all comparison methods fail with `MoneyError::CurrencyMismatch` when currency codes differ.
+- **Bounded parsing and allocation:** Amount text is capped at 128 bytes (`MAX_INPUT_LEN`), cast payloads at 4096 bytes, locale identifiers at 64 bytes, and allocation ratio slices at `10_000` (`MAX_ALLOCATION_RATIOS`).
+- **No silent sign flipping:** Control characters and Unicode minus lookalikes (`−`, `﹣`, `－`) are rejected by `Money::parse` instead of being stripped into positive numbers.
+- **Strict cast schema:** `MoneyCastCodec::decode` rejects non-objects, missing fields, unknown fields, and duplicate keys.
+- **No callable execution:** Unlike PHP's dynamic callables, `Money::from_fn` accepts only a statically typed Rust closure; strings are never invoked.
+- **Escaped Blade output:** `@money`, `@currency`, `<x-money>`, and `<x-currency>` escape rendered strings via `oxblade::encode::e`.
+- **Fuzzed parsers:** Two `libFuzzer` targets (`parse_money` and `decode_money_cast`) with committed seed corpora exercise untrusted string and JSON parsing.
+
+## What your application must still do
+
+- **Validate business rules on inputs:** `Money::parse` follows PHP's printable-text filtering for currency symbols and separators. When accepting plain numeric API fields, parse with `Decimal::from_str` and enforce sign and range bounds (such as rejecting negative order prices or negative payout ratios).
+- **Source and validate exchange rates:** `Money::convert` accepts any `Decimal` ratio you pass. Verify that rates are positive, fresh, and from a trusted source before converting funds.
+- **Use one currency registry per context:** Keep currency definitions consistent across services so the same code does not carry different subunits or precisions.
+- **Escape formatted text outside Blade:** `Money::format()` and `Currency::render()` return plain strings. Escape them when rendering into raw HTML, CSV, or email templates outside Oxblade.
