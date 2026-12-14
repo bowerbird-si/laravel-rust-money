@@ -1,6 +1,6 @@
 tagline = "Rust port of akaunting/laravel-money: exact decimal money, currencies, formatting, casts and Blade helpers."
 lead = "Represents monetary amounts in exact decimal minor units with the 171-currency ISO 4217-based snapshot from akaunting/laravel-money 6.1.0, explicit PHP rounding modes, cent-preserving allocation, locale formatting built on laravel-rust-format, validation rules, text and database casts, and optional Oxblade directives. Verified against 174 PHP-generated fixtures."
-install = "cargo add --git https://github.com/bowerbird-si/laravel-rust-money laravel-rust-money"
+install = "cargo add laravel-rust-money@0.1"
 
 [[feature]]
 title = "Exact decimal arithmetic"

@@ -13,13 +13,13 @@ Install `laravel-rust-money`, construct exact monetary values, register the Lara
 Add the adapter crate to your project:
 
 ```shellscript
-cargo add --git https://github.com/bowerbird-si/laravel-rust-money laravel-rust-money
+cargo add laravel-rust-money@0.1
 ```
 
 For framework-free usage without `laravel-rust`, install the core crate instead:
 
 ```shellscript
-cargo add --git https://github.com/bowerbird-si/laravel-rust-money laravel-rust-money-core
+cargo add laravel-rust-money-core@0.1
 ```
 
 Enable optional Cargo features when needed:
