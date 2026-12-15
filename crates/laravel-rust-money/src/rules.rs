@@ -55,7 +55,7 @@ impl From<CurrencyRule> for Rule {
 impl ValidationRule for CurrencyRule {
     async fn validate(&self, field: &Field<'_>) -> Result<(), RuleError> {
         let reject = || field.reject(self.message.as_deref().unwrap_or("money.invalid-currency"));
-        let Some(InputValue::String(code)) = field.value else {
+        let Some(code) = field.value.and_then(InputValue::as_str) else {
             return Err(reject());
         };
         let valid = match &self.registry {
@@ -128,7 +128,7 @@ impl ValidationRule for CurrencyCode {
                     .unwrap_or("validation.custom.invalid_currency"),
             )
         };
-        let Some(InputValue::String(code)) = field.value else {
+        let Some(code) = field.value.and_then(InputValue::as_str) else {
             return Err(reject());
         };
         let valid = match &self.registry {
