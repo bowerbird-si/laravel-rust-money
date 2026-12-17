@@ -5,7 +5,7 @@ Install `laravel-rust-money`, construct exact monetary values, register the Lara
 ## Prerequisites
 
 - Rust 1.99 or newer (edition 2024).
-- A `laravel-rust` 0.3 application for the adapter crate, or any Rust project when using `laravel-rust-money-core` standalone.
+- A `laravel-rust` 0.4 application for the adapter crate, or any Rust project when using `laravel-rust-money-core` standalone.
 - When compiling `laravel-rust-format-core` without system `libpcre2`, set `PCRE2_SYS_STATIC=1`.
 
 ## Install
