@@ -20,4 +20,4 @@ Community package, not affiliated with Laravel.
 ## Crates in this repository
 
 - `laravel-rust-money-core`: framework-free exact `Decimal`, `Currency`, `CurrencyRegistry`, `Money`, locale formatting via `laravel-rust-format-core`, and JSON cast codecs.
-- `laravel-rust-money`: Laravel for Rust 0.4 adapter with `MoneyServiceProvider`, `MoneyConfig`, `MoneyManager`, `money()` and `currency()` helpers, `MoneyCast`, `CurrencyCast`, `CurrencyRule`, `CurrencyCode`, optional `database-*` column codecs, and optional `oxblade` directives and components.
+- `laravel-rust-money`: Laravel for Rust 0.5 adapter with `MoneyServiceProvider`, `MoneyConfig`, `MoneyManager`, `money()` and `currency()` helpers, `MoneyCast`, `CurrencyCast`, `CurrencyRule`, `CurrencyCode`, optional `database-*` column codecs, and optional `oxblade` directives and components.

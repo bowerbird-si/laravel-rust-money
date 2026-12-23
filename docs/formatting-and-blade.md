@@ -47,7 +47,7 @@ Enable the `oxblade` Cargo feature to install PHP's Blade directives and compone
 
 ```toml
 [dependencies]
-laravel-rust-money = { version = "0.1", features = ["oxblade"] }
+laravel-rust-money = { version = "0.3", features = ["oxblade"] }
 ```
 
 When `MoneyServiceProvider` and `oxblade_laravel::BladeServiceProvider` are both registered, `MoneyServiceProvider` automatically installs the extensions with your application's `MoneyConfig`. For standalone Oxblade environments, call `laravel_rust_money::blade::register`:

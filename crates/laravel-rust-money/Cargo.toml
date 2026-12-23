@@ -26,14 +26,14 @@ database-postgres = ["laravel-rust/database-postgres"]
 database-sqlite = ["laravel-rust/database-sqlite"]
 
 [dependencies]
-laravel-rust = { version = "0.4", default-features = false }
-laravel-rust-money-core = { version = "0.2.0", path = "../laravel-rust-money-core" }
+laravel-rust = { version = "0.5", default-features = false }
+laravel-rust-money-core = { version = "0.3.0", path = "../laravel-rust-money-core" }
 laravel-rust-format-core.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
-oxblade = { version = "0.7", optional = true }
-oxblade-laravel = { version = "0.7", optional = true }
+oxblade = { version = "0.8", optional = true }
+oxblade-laravel = { version = "0.8", optional = true }
 
 [dev-dependencies]
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }

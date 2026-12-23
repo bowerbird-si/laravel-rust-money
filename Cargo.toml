@@ -4,7 +4,7 @@ members = ["crates/*"]
 exclude = ["fuzz"]
 
 [workspace.package]
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 rust-version = "1.99"
 license = "MIT"
@@ -13,7 +13,7 @@ homepage = "https://oss.bowerbird.si/money/"
 authors = ["Bowerbird SI"]
 
 [workspace.dependencies]
-laravel-rust-format-core = { version = "0.2", default-features = false }
+laravel-rust-format-core = { version = "0.4", default-features = false }
 num-bigint = "0.4"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1.0.157", features = ["arbitrary_precision", "raw_value"] }
