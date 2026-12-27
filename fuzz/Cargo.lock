@@ -119,9 +119,9 @@ dependencies = [
 
 [[package]]
 name = "laravel-rust-format-core"
-version = "0.4.0"
+version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d6c6f64bb2321135a27d814e211c289e7581994152f7f9a886e4d167e8e483ef"
+checksum = "759218a61dc3eb00a87cabdb06b4ece76f1539c5f484f5f7c3f7285636c7bddc"
 dependencies = [
  "jiff",
  "pcre2",
@@ -129,7 +129,7 @@ dependencies = [
 
 [[package]]
 name = "laravel-rust-money-core"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "laravel-rust-format-core",
  "num-bigint",
